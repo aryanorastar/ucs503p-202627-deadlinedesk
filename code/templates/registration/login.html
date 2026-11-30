@@ -1,38 +1,33 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sign in | DeadlineDesk{% endblock %}
-{% block main_class %}auth{% endblock %}
+{% block main_class %}hero{% endblock %}
+{% block head %}{# The stamp is this page's own entrance and exit, and a WebGL canvas snapshots badly, so skip the cross-fade here. #}
+<script>for (const type of ["pagereveal", "pageswap"]) addEventListener(type, (event) => { const t = event.viewTransition; if (t) { t.ready.catch(() => {}); t.skipTransition(); } });</script>{% endblock %}
 {% block content %}
-  <section class="auth-intro">
-    <span class="brand">{% include "_mark.html" %}<span>DeadlineDesk</span></span>
-    <p class="auth-tagline">One desk for every cutoff.</p>
-    <p class="lede">Placement windows and assignment deadlines for TIET, decided by the server clock and the published policy.</p>
-  </section>
-  <section class="auth-panel panel" aria-labelledby="login-heading">
-    <div>
-      <h1 id="login-heading">Sign in to DeadlineDesk</h1>
-      <p>Use your assigned student, TA, or placement-admin account.</p>
-    </div>
-    {% if form.non_field_errors %}
-      <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
-    {% endif %}
-    <form method="post" class="stack-form">
-      {% csrf_token %}
-      <div class="field">
-        <label for="{{ form.username.id_for_label }}">Username</label>
-        {{ form.username }}
-      </div>
-      <div class="field">
-        <label for="{{ form.password.id_for_label }}">Password</label>
-        {{ form.password }}
-      </div>
-      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button class="button button-primary button-wide" type="submit">Sign in</button>
-    </form>
-    <p class="auth-help">Demo credentials are documented in the repository README.</p>
-  </section>
-  <dl class="auth-roles" aria-label="What each role does here">
-    <div><dt>Student</dt><dd>See what closes next, tick off placement checklists, upload work and read the grade.</dd></div>
-    <div><dt>TA / Faculty</dt><dd>Publish assignments with a late policy, then review and grade submissions.</dd></div>
-    <div><dt>Placement Admin</dt><dd>Publish company rounds with a document checklist and a T-24h reminder record.</dd></div>
-  </dl>
+  <div class="hero-top"><span class="brand">{% include "_mark.html" %}<span>DeadlineDesk<small>One desk for every cutoff.</small></span></span><span>UCS503P final project, TIET Patiala</span></div>
+  <h1 class="hero-word" aria-label="Sign in to DeadlineDesk">DeadlineDesk</h1>
+  <div class="hero-stage" aria-hidden="true"><span class="imprint">{% now "d M Y" %}</span><span class="burst"></span><canvas data-stamp></canvas></div>
+  <div class="hero-bottom">
+    <dl class="hero-specs">
+      <div><dt>Clock</dt><dd>Server time, India Standard Time</dd></div>
+      <div><dt>Late policies</dt><dd>Reject, penalty, grace window</dd></div>
+    </dl>
+    <section class="hero-signin" aria-label="Sign in">
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" class="dock" data-signin>
+        {% csrf_token %}
+        <div class="field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+        <div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button-primary" type="submit">Sign in</button>
+      </form>
+      <p class="hero-help">Use your assigned student, TA, or placement-admin account. Demo credentials are documented in the repository README.</p>
+    </section>
+    <dl class="hero-specs hero-specs-end">
+      <div><dt>Roles</dt><dd>Student, TA, Placement Admin</dd></div>
+      <div><dt>Verified by</dt><dd>36 automated tests</dd></div>
+    </dl>
+  </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/stamp.js' %}" defer></script>{% endblock %}

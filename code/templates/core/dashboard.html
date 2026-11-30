@@ -5,10 +5,10 @@
   <header class="page-head">
     <div>
       <h1>Good {{ greeting }}, {{ user.first_name|default:user.username }}</h1>
-      <p class="lede"><time datetime="{{ now|date:'c' }}">{{ now|date:"l j F Y" }}</time> ·
-        {% if user.role == 'student' %}{{ open_rounds|length }} placement round{{ open_rounds|length|pluralize }} open, {{ assignments|length }} assignment{{ assignments|length|pluralize }} coming up
-        {% elif user.role == 'ta' %}{{ pending_submissions|length }} submission{{ pending_submissions|length|pluralize }} waiting for review, {{ assignments|length }} assignment{{ assignments|length|pluralize }} published
-        {% else %}{{ rounds|length }} placement round{{ rounds|length|pluralize }} tracked, {{ scheduled_reminders|length }} reminder{{ scheduled_reminders|length|pluralize }} scheduled{% endif %}
+      <p class="lede"><time datetime="{{ now|date:'c' }}">{{ now|date:"l j F Y" }}</time>.
+        {% if user.role == 'student' %}{{ open_rounds|length }} placement round{{ open_rounds|length|pluralize }} open, {{ assignments|length }} assignment{{ assignments|length|pluralize }} coming up.
+        {% elif user.role == 'ta' %}{{ pending_submissions|length }} submission{{ pending_submissions|length|pluralize }} waiting for review, {{ assignments|length }} assignment{{ assignments|length|pluralize }} published.
+        {% else %}{{ rounds|length }} placement round{{ rounds|length|pluralize }} tracked, {{ scheduled_reminders|length }} reminder{{ scheduled_reminders|length|pluralize }} scheduled.{% endif %}
       </p>
     </div>
     {% if user.role == 'ta' %}<a class="button button-primary" href="{% url 'assignment_create' %}">Publish assignment</a>
@@ -22,7 +22,7 @@
         <div class="ledger-head" aria-hidden="true"><span>Due</span><span>Item</span><span>Status</span></div>
         {% for row in agenda %}{% with state=row.when|due_state %}<a class="ledger-row" href="{{ row.url }}">
           <span class="due is-{{ state }}"><b>{{ row.when|date:"d M" }}</b><span>{{ row.when|date:"g:i A" }}</span></span>
-          <span class="item"><strong>{{ row.title }}</strong><span>{{ row.kind }} · {{ row.meta }}</span></span>
+          <span class="item"><strong>{{ row.title }}</strong><span class="meta"><span>{{ row.kind }}</span><span>{{ row.meta }}</span></span></span>
           <span class="state">{% if row.done %}<span class="stamp stamp-ok">{{ row.done_label }}</span>{% elif row.progress %}<span>{{ row.progress }}</span>{% endif %}<span class="is-{{ state }}">{{ row.verb }} {{ row.when|due_in }}</span></span>
         </a>{% endwith %}
         {% empty %}<div class="empty"><strong>Nothing is due.</strong><p>Published placement rounds and assignments appear here in deadline order.</p></div>{% endfor %}

@@ -1468,8 +1468,9 @@
 
 <h1 id="live-application-demonstration">Live application demonstration</h1>
 <p>Evaluation: <strong>1 December 2026, 8:00 AM, Lab 105</strong>.</p>
-<p><a href="https://ciao-charity-create-distant.trycloudflare.com/">Open the temporary DeadlineDesk application</a></p>
-<p>This URL exposes a Gunicorn/Django process through a temporary HTTPS tunnel. It uses an isolated synthetic database and media directory. The application host and tunnel must remain running. Restarting the tunnel creates a new URL, which must be updated here before sharing. There is no uptime guarantee through evaluation day.</p>
+<p><a href="https://web-production-630c787f.up.railway.app/">Open the DeadlineDesk application</a></p>
+<p>Since 30 November 2026 this URL is a container built from the repository Dockerfile and hosted on Railway. It runs Gunicorn/Django with debug disabled and keeps an isolated synthetic SQLite database and media directory on an attached volume. It rebuilds when <code>code/</code>, <code>Dockerfile</code> or <code>requirements.txt</code> change on <code>master</code>, and the demo accounts are reseeded at each start. It is a demonstration host with no uptime guarantee through evaluation day.</p>
+<p>On 30 November the hosted URL returned the sign-in page, static assets and the 404 page over HTTPS, redirected <code>/dashboard/</code> to sign-in, and rejected an incorrect password with the form error. The role workflows were exercised that day on a local Gunicorn instance of the same commit, not on the hosted URL. The temporary tunnel described below is the fallback and was the setup verified on 25 November.</p>
 <p>The <a href="https://aryanorastar.github.io/ucs503p-202627-deadlinedesk/">GitHub Pages site</a> contains documentation and artifacts. It does not run Python; use the application link above for sign-in and workflows. See <a href="../final-verification/">final verification</a> for the checks actually completed.</p>
 <p>The preparation run on 25 November verified all three role logins, invalid-login feedback, student readiness, a real synthetic-file upload, owner review and a 92/100 grade, rejection of 101/100, feedback after student sign-in, placement publication preconditions and reminder persistence, and a 403 response when Placement Admin requested a private submission. The checked browser console reported zero errors. Responsive verification and publication status are recorded separately in the final verification page.</p>
 <h2 id="synthetic-demo-accounts">Synthetic demo accounts</h2>
@@ -1522,7 +1523,7 @@
 </ol>
 <h2 id="persistent-hosting-option">Persistent hosting option</h2>
 <p>The repository Dockerfile supports a permanent host. Configure a strong <code>DEADLINEDESK_SECRET_KEY</code>, explicit <code>DEADLINEDESK_ALLOWED_HOSTS</code>, the HTTPS origin in <code>DEADLINEDESK_CSRF_ORIGINS</code>, and secure cookies for an HTTPS deployment. Mount durable storage at <code>/data</code> for SQLite and private media, and configure trusted-proxy behavior only behind the intended reverse proxy. The image applies migrations and runs Gunicorn. Create demo accounts explicitly with <code>python code/manage.py seed_demo</code> only on a synthetic demonstration deployment.</p>
-<p>The temporary tunnel is the preparation demo. A Dockerfile alone is not evidence of a permanent deployed service.</p>
+<p>The hosted URL at the top of this page uses this Dockerfile with a volume mounted at <code>/data</code>. Its start command also runs <code>seed_demo</code>, because it is a synthetic demonstration deployment.</p>
 
 
 
@@ -1543,7 +1544,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 14:35:05 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 16:29:51 UTC">November 30, 2026</span>
   </span>
 
     

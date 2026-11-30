@@ -2,7 +2,7 @@
 {% block title %}Submission | DeadlineDesk{% endblock %}
 {% block content %}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'assignment_list' %}">All assignments</a><span aria-hidden="true">/</span><a href="{% url 'assignment_detail' submission.assignment.pk %}">{{ submission.assignment.title }}</a></nav>
-  <header class="page-head"><div><h1>Submission record</h1><p class="lede">{{ submission.student }} · {{ submission.assignment.title }}</p></div></header>
+  <header class="page-head"><div><h1>Submission record</h1><p class="lede">Submitted by {{ submission.student }} for {{ submission.assignment.title }}.</p></div></header>
   <ol class="steps" aria-label="Submission progress">
     <li class="is-done"{% if submission.status == 'submitted' %} aria-current="step"{% endif %}>Submitted</li>
     <li{% if submission.status != 'submitted' %} class="is-done"{% endif %}{% if submission.status == 'under_review' %} aria-current="step"{% endif %}>Under review</li>

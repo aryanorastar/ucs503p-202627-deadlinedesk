@@ -4,7 +4,7 @@
 
 Evaluation: **1 December 2026, 8:00 AM, Lab 105**. The presentation follows the required order: Introduction, Background, Problem Statement, Your Solution, Results.
 
-The 16 slides cover the implemented application, eight UML types, schedule, 36 passing automated cases and the demonstration setup. The public application uses a temporary tunnel; see the [current live demo instructions](../../live-demo.md) for availability and restart details.
+The 18 slides cover the implemented application, its interface, eight UML types, schedule, 36 passing automated cases and the demonstration setup. The public application is hosted as a container on Railway; see the [current live demo instructions](../../live-demo.md) for the address and the local fallback.
 
 ## Slide previews
 
@@ -62,44 +62,56 @@ Your Solution
 
 ![Slide 9: Academic submission and grading](slides/slide-09.png)
 
-### 10. Late-policy decisions
+### 10. Sign-in and student dashboard
 
 Your Solution
 
-![Slide 10: Late-policy decisions](slides/slide-10.png)
+![Slide 10: Sign-in and student dashboard](slides/slide-10.png)
 
-### 11. Data relationships and state
-
-Your Solution
-
-![Slide 11: Data relationships and state](slides/slide-11.png)
-
-### 12. Eight UML views
+### 11. Statuses stamped on the page
 
 Your Solution
 
-![Slide 12: Eight UML views](slides/slide-12.png)
+![Slide 11: Statuses stamped on the page](slides/slide-11.png)
 
-### 13. Demonstration deployment
-
-Your Solution
-
-![Slide 13: Demonstration deployment](slides/slide-13.png)
-
-### 14. Project schedule
+### 12. Late-policy decisions
 
 Your Solution
 
-![Slide 14: Project schedule](slides/slide-14.png)
+![Slide 12: Late-policy decisions](slides/slide-12.png)
 
-### 15. 36 automated cases pass
+### 13. Data relationships and state
+
+Your Solution
+
+![Slide 13: Data relationships and state](slides/slide-13.png)
+
+### 14. Eight UML views
+
+Your Solution
+
+![Slide 14: Eight UML views](slides/slide-14.png)
+
+### 15. Demonstration deployment
+
+Your Solution
+
+![Slide 15: Demonstration deployment](slides/slide-15.png)
+
+### 16. Project schedule
+
+Your Solution
+
+![Slide 16: Project schedule](slides/slide-16.png)
+
+### 17. 36 automated cases pass
 
 Results
 
-![Slide 15: 36 automated cases pass](slides/slide-15.png)
+![Slide 17: 36 automated cases pass](slides/slide-17.png)
 
-### 16. Live workflows verified
+### 18. Live workflows verified
 
 Results
 
-![Slide 16: Live workflows verified](slides/slide-16.png)
+![Slide 18: Live workflows verified](slides/slide-18.png)

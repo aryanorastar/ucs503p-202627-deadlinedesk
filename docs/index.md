@@ -36,7 +36,7 @@ The placement workflow is company and draft round creation, required checklist d
 
 See the [architecture and design](design.md), [SRS](srs.md), [current backlog](backlog.md) and [final demo guide](live-demo.md).
 
-GitHub Pages serves these documents and previews. The Python application runs separately at the temporary public demo linked above. Its host and HTTPS tunnel must stay running.
+GitHub Pages serves these documents and previews. The Python application runs separately at the hosted demo linked above.
 
 ## Milestone records
 

@@ -1,6 +1,6 @@
 # Final application and artifact verification
 
-Verified on **25 November 2026** against the final-submission working tree. The public demo uses synthetic data, Gunicorn 23.0.0, Django 5.2.5 and Python 3.12 with debug disabled. GitHub Actions records the checks for the published commit.
+Verified on **25 November 2026** against the final-submission working tree. A [30 November update](#30-november-2026-update) is recorded at the end of this page. Where it differs, it supersedes the observations below. The public demo uses synthetic data, Gunicorn 23.0.0, Django 5.2.5 and Python 3.12 with debug disabled. GitHub Actions records the checks for the published commit.
 
 ## Automated verification
 
@@ -63,3 +63,19 @@ After publication, 50 live pages and assets were checked: the home/submission/UM
 The public endpoint is a temporary tunnel and requires this host, Gunicorn and the tunnel process to remain active. Restarting the tunnel changes its URL. Reopen the live link before evaluation and follow the [startup guide](live-demo.md) if it has expired. The Dockerfile is supplied for persistent hosting but has not been built or deployed in this verification.
 
 No claim is made for production uptime, malware detection, institutional SSO, external reminder delivery, high load or PostgreSQL concurrency. Similarity remains a token-overlap teaching stub. Test passes and a working demonstration do not remove those boundaries.
+
+## 30 November 2026 update
+
+The interface was revised and the public demo moved hosts. No model, URL, permission or form field changed.
+
+| Item | Observed on 30 November |
+|---|---|
+| Automated suite | 36 cases passed locally and in GitHub Actions on each merged commit. Three existing tests were extended to cover the new dashboard context. |
+| Browser walkthrough | A scripted walkthrough of all three roles passed 56 checks on the development server and on a local Gunicorn instance with debug disabled, with no console or page errors. It covers the same steps as the 25 November table plus mobile width, dark scheme, labels and overflow. The script is not part of the repository. |
+| Interface | Ledger lists, one stamp vocabulary, a split-flap countdown on the server clock, a WebGL sign-in stamp, stamp presses on status changes and cross-document view transitions. Pages were checked without WebGL motion (reduced motion) for a visible status. |
+| Presentation | Rebuilt with the same script: 18 slides, validated PowerPoint, PDF and previews. Two slides show the interface. |
+| Final report | Rebuilt with Tectonic: 21 pages, with an Interface subsection and four screenshots. |
+| Hosting | The public demo is a container on Railway built from the repository Dockerfile, with a volume for SQLite and media. The first image build failed because the favicon was a symlink outside `code/`; it is now a real file. |
+| Hosted address | Returned the sign-in page, static assets and the 404 page over HTTPS, redirected `/dashboard/` to sign-in and rejected an incorrect password with the form error. The role workflows on the hosted address were exercised by hand by a team member, not by the scripted walkthrough. |
+
+Not verified on 30 November: Safari and Firefox, real phones, frame rate on the lab machine, and a re-export of the deployment diagram, which still shows the 25 November tunnel topology.

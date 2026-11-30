@@ -7,7 +7,7 @@
 \setlength{\parindent}{0pt}
 \title{DeadlineDesk\\Final Project Report\\\large UCS503P Software Engineering}
 \author{Aryan Gupta (1024030764)\\Aksh Goyal (1024030766)\\Naveen Bansal (1024030767)}
-\date{25 November 2026\\Evaluation: 1 December 2026, 8:00 AM, Lab 105}
+\date{25 November 2026, revised 30 November 2026\\Evaluation: 1 December 2026, 8:00 AM, Lab 105}
 \newcommand{\diagram}[3]{\clearpage\subsection{#1}\label{#2}\begin{center}\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{#3}\end{center}}
 \begin{document}
 \maketitle
@@ -23,7 +23,7 @@ Students handle academic deadlines and placement requirements at the same time. 
 The project has two demonstrable paths. In Placement Track, an administrator creates a company, drafts a round, adds required checklist items and publishes it. Students complete items while the round is open and see readiness. In Academic Dropbox, a TA publishes an assignment, a student submits a file, the server applies the late rule and the assignment owner reviews and grades the accepted work.
 
 \section{Background and scope}
-The original proposal and Week 7 report are retained as milestone documents. They are available alongside the final package in the repository. The final application is a server-rendered Django monolith. HTML templates and CSS form the frontend, Python views/forms/services form the backend, and SQLite plus private local media store the data. Python is the language and Django is the framework; they describe different layers of the same implementation.
+The original proposal and Week 7 report are retained as milestone documents. They are available alongside the final package in the repository. The final application is a server-rendered Django monolith. HTML templates, one stylesheet and three small scripts form the frontend, Python views/forms/services form the backend, and SQLite plus private local media store the data. Python is the language and Django is the framework; they describe different layers of the same implementation.
 
 The scope supports three roles: Student, TA / Faculty and Placement Admin. It uses local demonstration accounts and synthetic sample records. It has no institutional single sign-on, external email provider, payment integration or third-party plagiarism service. These omissions are explicit boundaries rather than completed features.
 
@@ -66,6 +66,21 @@ The final version restricts TA assignment lists, rosters, pending submissions, r
 \subsection{Database constraints and failure behavior}
 Unique constraints protect checklist completions and accepted submissions; Grade uses a one-to-one relation. Publish, upload and grade views use database transactions. Server-side forms reject invalid time ranges, policy configuration, oversized/unsupported files and scores above the maximum. The system still lacks a concurrency/load qualification on PostgreSQL and an upload malware scanner. Extension validation is not a security claim about file contents.
 
+\subsection{Interface}
+The interface was revised on 30 November 2026. No model, URL, permission or form field changed, and the automated suite still has 36 cases. Every list is a ruled ledger with the date due on the left, the record in the middle and its state on the right. All states share one stamp style with a consistent colour meaning. The student dashboard merges open rounds and upcoming assignments into one list ordered by deadline, and marks what is already handled.
+
+Each dashboard opens on a split-flap countdown to the next cutoff. The page carries the server time and the script applies the difference to the device clock, so the display follows the clock that decides lateness. The sign-in page draws a date stamp in real time with WebGL from a lathe mesh and a small shader, without a 3D library. The same stamp presses a status onto the page when it has just become true: readiness, receipt of an upload with its late decision, and a published grade. Navigation between pages uses cross-document view transitions where the browser supports them. Every page works without JavaScript, without WebGL and with reduced motion.
+
+\begin{center}
+\begin{minipage}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{../docs/ui/sign-in.png}\\\small Sign-in with the WebGL date stamp\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{../docs/ui/student-dashboard.png}\\\small Student dashboard with the countdown\end{minipage}
+
+\vspace{8pt}
+\begin{minipage}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{../docs/ui/round-ready.png}\\\small Round with every required item complete\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{../docs/ui/submission-received.png}\\\small Submission stamped after upload\end{minipage}
+\end{center}
+Screenshots were captured on 30 November 2026 from the running application with synthetic data.
+
 \section{Design and evaluation artifacts}
 This dedicated section contains all eight UML types, the final Gantt chart and the complete test-case catalogue. Each UML type also has its own folder under \nolinkurl{docs/uml/}, with a native draw.io source and matching PDF/PNG exports. Final use-case, class and activity models include the current ownership and timing guards. The unchanged submission sequence links to its shared canonical source. Earlier Week 7 sources remain available with the milestone documents. DFD and ER diagrams remain supporting material outside the count of eight UML types.
 
@@ -86,7 +101,7 @@ The schedule uses the archived Week 4--7 journals and dated repository revisions
 \clearpage\section{Results and demonstration}
 The fixed automated suite contains 36 passing cases. It includes six policy boundaries, the full submission-to-grade path, the placement publication/readiness path, twelve unrelated-user route combinations, four closed/non-open checklist conditions, privacy checks, file-validation failures, duplicate preservation, authentication, CSRF and repeatable demo seeding. Passing these cases demonstrates the listed assertions rather than complete coverage of every possible input.
 
-The application demonstration uses an isolated database and media directory with Gunicorn and debug disabled. WhiteNoise serves static assets. A temporary HTTPS tunnel makes the running demonstration accessible from an external browser. The host and tunnel must remain active, and the public URL can change when restarted. Permanent hosting can use the included Dockerfile with a persistent data volume and environment-supplied secret. A full production service with uptime guarantees is outside this evaluation deployment.
+The application demonstration uses an isolated database and media directory with Gunicorn and debug disabled. WhiteNoise serves static assets. Since 30 November 2026 the public demonstration is a container built from the repository Dockerfile and hosted on Railway, with a persistent volume for SQLite and private media and an environment-supplied secret. It reseeds the synthetic demo accounts at each start. Until then a temporary HTTPS tunnel from a laptop gave external access; it was replaced because the address did not survive the host sleeping. The deployment diagram in this report shows that earlier topology. The tunnel setup is the one exercised in the 25 November browser walkthrough. On 30 November the role workflows were exercised on a local Gunicorn instance of the same commit, and the hosted address was checked for the sign-in page, static assets, redirects and rejection of an incorrect password.
 
 GitHub Pages hosts the MkDocs project site, reports, presentations and diagram previews. It does not execute Python and is separate from the Django demonstration. Current links, verification timestamps and browser observations are recorded in \nolinkurl{docs/live-demo.md} and \nolinkurl{docs/final-verification.md}.
 

@@ -583,6 +583,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#30-november-2026-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        30 November 2026 update
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1489,7 +1500,7 @@
 
 
 <h1 id="final-application-and-artifact-verification">Final application and artifact verification</h1>
-<p>Verified on <strong>25 November 2026</strong> against the final-submission working tree. The public demo uses synthetic data, Gunicorn 23.0.0, Django 5.2.5 and Python 3.12 with debug disabled. GitHub Actions records the checks for the published commit.</p>
+<p>Verified on <strong>25 November 2026</strong> against the final-submission working tree. A <a href="#30-november-2026-update">30 November update</a> is recorded at the end of this page. Where it differs, it supersedes the observations below. The public demo uses synthetic data, Gunicorn 23.0.0, Django 5.2.5 and Python 3.12 with debug disabled. GitHub Actions records the checks for the published commit.</p>
 <h2 id="automated-verification">Automated verification</h2>
 <p><strong>36 cases passed, zero failed.</strong> The <a href="../test-cases/">test-case catalogue</a> records each parameterized case, its steps, expected result and observed pass. Tests use isolated databases and temporary media rather than the normal development database.</p>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w"> </span>--junitxml<span class="o">=</span>tmp/final-qa/junit.xml
@@ -1584,6 +1595,47 @@
 <h2 id="limits-and-demonstration-lifetime">Limits and demonstration lifetime</h2>
 <p>The public endpoint is a temporary tunnel and requires this host, Gunicorn and the tunnel process to remain active. Restarting the tunnel changes its URL. Reopen the live link before evaluation and follow the <a href="../live-demo/">startup guide</a> if it has expired. The Dockerfile is supplied for persistent hosting but has not been built or deployed in this verification.</p>
 <p>No claim is made for production uptime, malware detection, institutional SSO, external reminder delivery, high load or PostgreSQL concurrency. Similarity remains a token-overlap teaching stub. Test passes and a working demonstration do not remove those boundaries.</p>
+<h2 id="30-november-2026-update">30 November 2026 update</h2>
+<p>The interface was revised and the public demo moved hosts. No model, URL, permission or form field changed.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Observed on 30 November</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automated suite</td>
+<td>36 cases passed locally and in GitHub Actions on each merged commit. Three existing tests were extended to cover the new dashboard context.</td>
+</tr>
+<tr>
+<td>Browser walkthrough</td>
+<td>A scripted walkthrough of all three roles passed 56 checks on the development server and on a local Gunicorn instance with debug disabled, with no console or page errors. It covers the same steps as the 25 November table plus mobile width, dark scheme, labels and overflow. The script is not part of the repository.</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>Ledger lists, one stamp vocabulary, a split-flap countdown on the server clock, a WebGL sign-in stamp, stamp presses on status changes and cross-document view transitions. Pages were checked without WebGL motion (reduced motion) for a visible status.</td>
+</tr>
+<tr>
+<td>Presentation</td>
+<td>Rebuilt with the same script: 18 slides, validated PowerPoint, PDF and previews. Two slides show the interface.</td>
+</tr>
+<tr>
+<td>Final report</td>
+<td>Rebuilt with Tectonic: 21 pages, with an Interface subsection and four screenshots.</td>
+</tr>
+<tr>
+<td>Hosting</td>
+<td>The public demo is a container on Railway built from the repository Dockerfile, with a volume for SQLite and media. The first image build failed because the favicon was a symlink outside <code>code/</code>; it is now a real file.</td>
+</tr>
+<tr>
+<td>Hosted address</td>
+<td>Returned the sign-in page, static assets and the 404 page over HTTPS, redirected <code>/dashboard/</code> to sign-in and rejected an incorrect password with the form error. The role workflows on the hosted address were exercised by hand by a team member, not by the scripted walkthrough.</td>
+</tr>
+</tbody>
+</table>
+<p>Not verified on 30 November: Safari and Firefox, real phones, frame rate on the lab machine, and a re-export of the deployment diagram, which still shows the 25 November tunnel topology.</p>
 
 
 
@@ -1604,7 +1656,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 25, 2026 14:43:02 UTC">November 25, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 16:44:17 UTC">November 30, 2026</span>
   </span>
 
     

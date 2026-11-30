@@ -19,7 +19,7 @@ This shape keeps deployment simple while preserving boundaries that can later su
 
 ![Demo deployment topology](uml/07-deployment/diagram.png)
 
-The [public application demo](live-demo.md) runs separately from the GitHub Pages documentation. Gunicorn serves Django with debug disabled; WhiteNoise serves collected static files, and a temporary HTTPS tunnel forwards requests to the application host. SQLite and private media live in an isolated demonstration directory. The host and tunnel must remain active for the temporary URL to work.
+The [public application demo](live-demo.md) runs separately from the GitHub Pages documentation. Gunicorn serves Django with debug disabled; WhiteNoise serves collected static files, and since 30 November 2026 the public demo is a container on Railway built from the repository Dockerfile. SQLite and private media live on its attached volume. The deployment diagram above shows the earlier setup, a temporary HTTPS tunnel to a local Gunicorn process, which remains the fallback.
 
 ## Component responsibilities
 

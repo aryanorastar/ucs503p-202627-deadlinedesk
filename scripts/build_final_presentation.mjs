@@ -22,7 +22,8 @@ const TMP = path.join(ROOT, 'tmp/final-deck');
 await fs.mkdir(path.join(OUT, 'slides'), { recursive: true });
 await fs.mkdir(TMP, { recursive: true });
 const presentation = Presentation.create({ slideSize: { width: 1280, height: 720 } });
-const C = { navy:'#172C46', amber:'#B87317', ink:'#20334B', muted:'#5A6878', light:'#F7F8FA', white:'#FFFFFF' };
+// Palette follows the application's interface since 30 November 2026: ink, stamp violet, neutral greys.
+const C = { navy:'#15161C', amber:'#4336A6', ink:'#20222B', muted:'#4A4C59', light:'#F1F1F4', white:'#FFFFFF' };
 const FONT = 'Arial';
 const specs=[];
 
@@ -57,7 +58,7 @@ async function image(s,rel,x,y,w,h,alt) {
  s.background.fill=C.navy;
  for(const shape of s.shapes.items) shape.text.style={...shape.text.style,color:C.white};
  text(s,'Placement readiness and academic submissions',72,225,1100,110,48,C.white,true);
- text(s,'Final Software Engineering Project Presentation',72,370,1100,48,28,'#E8C78F');
+ text(s,'Final Software Engineering Project Presentation',72,370,1100,48,28,'#C5BEFF');
  text(s,'Aryan Gupta  1024030764\nAksh Goyal  1024030766\nNaveen Bansal  1024030767',72,465,1100,120,25,C.white);
 }
 {
@@ -75,7 +76,7 @@ async function image(s,rel,x,y,w,h,alt) {
 }
 {
  const s=slide('Background','Implementation stack','Sources: requirements.txt, code/deadlinedesk/settings.py, core/templates, core/static, Dockerfile. Python is the language; Django is the web framework.');
- row(s,'Frontend','Django HTML templates and CSS render forms, dashboards and status messages.',185,{labelWidth:235,size:25});
+ row(s,'Frontend','Django templates, one stylesheet and small scripts render forms, dashboards and a WebGL sign-in stamp.',185,{labelWidth:235,size:25});
  row(s,'Backend','Python with Django handles sessions, validation, policies and authorization.',295,{labelWidth:235,size:25});
  row(s,'Storage','SQLite holds domain records. Authenticated views serve private uploaded files.',405,{labelWidth:235,size:25});
  row(s,'Runtime','Gunicorn serves the app. WhiteNoise serves static assets. MkDocs builds the project site.',515,{labelWidth:235,size:25});
@@ -114,6 +115,20 @@ async function image(s,rel,x,y,w,h,alt) {
  row(s,'Grade','The student sees the stored score, maximum, feedback and separate late penalty.',515,{labelWidth:220,size:25});
 }
 {
+ const s=slide('Your Solution','Sign-in and student dashboard','Sources: docs/ui/sign-in.png and docs/ui/student-dashboard.png, captured on 30 November 2026 from the running application with synthetic data. code/static/js/stamp.js draws the stamp with WebGL from a lathe mesh and a small shader, with no 3D library. The countdown applies the server time carried by the page to the device clock. No model, URL, permission or form field changed in the interface update.');
+ await image(s,'docs/ui/sign-in.png',72,185,556,313,'Sign-in page with a three-dimensional date stamp over the DeadlineDesk wordmark');
+ await image(s,'docs/ui/student-dashboard.png',652,185,556,313,'Student dashboard with a split-flap countdown and one list ordered by deadline');
+ text(s,'Sign-in: a date stamp drawn live in the browser with WebGL.',72,520,556,80,22,C.ink);
+ text(s,'Dashboard: a countdown to the next cutoff on the server clock, and one list ordered by deadline.',652,520,556,80,22,C.ink);
+}
+{
+ const s=slide('Your Solution','Statuses stamped on the page','Sources: docs/ui/round-ready.png and docs/ui/submission-received.png, captured on 30 November 2026 with synthetic data. The stamp animation plays once, when a status has just become true; on a later visit the status is simply shown. Pages work without JavaScript, without WebGL and with reduced motion.');
+ await image(s,'docs/ui/round-ready.png',72,185,556,313,'Placement round where every required item is complete and Ready to apply is stamped');
+ await image(s,'docs/ui/submission-received.png',652,185,556,313,'Submission record with Received and On time stamped after an upload');
+ text(s,'Readiness: stamped when the last required item is ticked.',72,520,556,80,22,C.ink);
+ text(s,'Submission: received time and late decision stamped after upload.',652,520,556,80,22,C.ink);
+}
+{
  const s=slide('Your Solution','Late-policy decisions','Source: core/services.py evaluate_lateness; core/tests/test_late_policy.py. Exact due time is accepted. Grace boundary is inclusive. Unknown late policy raises ValueError for a late timestamp.');
  row(s,'At the deadline','Accept as on time with no penalty.',185,{labelWidth:300,size:26});
  row(s,'Reject policy','Reject any submission after the deadline.',295,{labelWidth:300,size:26});
@@ -133,8 +148,9 @@ async function image(s,rel,x,y,w,h,alt) {
  items.forEach(([name,meaning],i)=>{const col=i<4?0:1;const y=195+(i%4)*102;const x=72+col*590;text(s,name,x,y,255,50,27,C.navy,true);text(s,meaning,x,y+42,520,46,23,C.muted);});
 }
 {
- const s=slide('Your Solution','Demonstration deployment','Source: docs/uml/07-deployment/diagram.drawio, scripts/run_demo.py, Dockerfile. Temporary public HTTPS tunnel forwards to an isolated synthetic-data Django demo. The host and tunnel must stay active. GitHub Pages serves documentation separately.');
- await image(s,'docs/uml/07-deployment/diagram.png',72,160,1136,465,'Demo deployment topology');
+ const s=slide('Your Solution','Demonstration deployment','Source: docs/uml/07-deployment/diagram.drawio, scripts/run_demo.py, Dockerfile. The diagram shows the 25 November topology: a temporary HTTPS tunnel to a local Gunicorn process. Since 30 November the same Dockerfile runs as a container on Railway with a persistent /data volume; the tunnel address did not survive the host sleeping. GitHub Pages serves documentation separately.');
+ await image(s,'docs/uml/07-deployment/diagram.png',72,150,1136,430,'Demo deployment topology');
+ text(s,'Diagram: the 25 November tunnel setup. Since 30 November the same Dockerfile runs as a container on Railway with a /data volume.',72,596,1136,60,21,C.muted);
 }
 {
  const s=slide('Your Solution','Project schedule','Source: docs/gantt-chart/gantt-chart.drawio. The original W3-4 proposal phase is reconstructed. W4-7 journals and dated October/November revisions supply the evidence. December 1 is a scheduled evaluation milestone.');
@@ -191,7 +207,7 @@ await finalizePresentation({workspaceDir:ROOT,candidatePath:candidate,finalPath,
  integrityValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_package_integrity.py'),
  layoutValidatorPath:path.join(SKILL,'container_tools/inspect_presentation_layout_geometry.py'),
  layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-bullet-geometry','--validate-heading-fit'],
- explicitTotalSlideCount:16,fontPolicy:{basis:'design',families:[FONT]},verifyArtifactToolImport:true,
+ explicitTotalSlideCount:18,fontPolicy:{basis:'design',families:[FONT]},verifyArtifactToolImport:true,
  receiptPath:path.join(TMP,`validation-${buildId}.json`)});
 await fs.copyFile(finalPath,path.join(OUT,'DeadlineDesk_Final_Presentation.pptx'));
 try {
@@ -213,5 +229,5 @@ os.replace(p+'.metadata',p)
 // Previews show the delivered PDF, including the conversion renderer's typography.
 execFileSync('pdftoppm',['-r','144','-png',path.join(OUT,'DeadlineDesk_Final_Presentation.pdf'),path.join(OUT,'slides/slide')],{stdio:'inherit',timeout:60000});
 await fs.writeFile(path.join(TMP,'slides.json'),JSON.stringify(specs,null,2)+'\n');
-await fs.writeFile(path.join(OUT,'README.md'),`# Final project presentation\n\n[View the PDF](DeadlineDesk_Final_Presentation.pdf) · [Editable PowerPoint](DeadlineDesk_Final_Presentation.pptx) · [Deck source](https://github.com/aryanorastar/ucs503p-202627-deadlinedesk/blob/master/scripts/build_final_presentation.mjs)\n\nEvaluation: **1 December 2026, 8:00 AM, Lab 105**. The presentation follows the required order: Introduction, Background, Problem Statement, Your Solution, Results.\n\nThe 16 slides cover the implemented application, eight UML types, schedule, 36 passing automated cases and the demonstration setup. The public application uses a temporary tunnel; see the [current live demo instructions](../../live-demo.md) for availability and restart details.\n\n## Slide previews\n\n${specs.map((s,i)=>`### ${i+1}. ${s.title}\n\n${s.section}\n\n![Slide ${i+1}: ${s.title}](slides/slide-${String(i+1).padStart(2,'0')}.png)`).join('\n\n')}\n`);
+await fs.writeFile(path.join(OUT,'README.md'),`# Final project presentation\n\n[View the PDF](DeadlineDesk_Final_Presentation.pdf) · [Editable PowerPoint](DeadlineDesk_Final_Presentation.pptx) · [Deck source](https://github.com/aryanorastar/ucs503p-202627-deadlinedesk/blob/master/scripts/build_final_presentation.mjs)\n\nEvaluation: **1 December 2026, 8:00 AM, Lab 105**. The presentation follows the required order: Introduction, Background, Problem Statement, Your Solution, Results.\n\nThe ${specs.length} slides cover the implemented application, its interface, eight UML types, schedule, 36 passing automated cases and the demonstration setup. The public application is hosted as a container on Railway; see the [current live demo instructions](../../live-demo.md) for the address and the local fallback.\n\n## Slide previews\n\n${specs.map((s,i)=>`### ${i+1}. ${s.title}\n\n${s.section}\n\n![Slide ${i+1}: ${s.title}](slides/slide-${String(i+1).padStart(2,'0')}.png)`).join('\n\n')}\n`);
 console.log(`Saved ${presentation.slides.items.length} slides, PDF, validated PPTX and PNG previews in ${OUT}`);

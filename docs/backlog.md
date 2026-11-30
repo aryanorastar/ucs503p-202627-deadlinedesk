@@ -34,7 +34,7 @@ Publication and browser verification status belongs in the [final checklist](FIN
 | P0 | Add edit/cancel flows with audit detail. | Correct mistakes without database-admin access. |
 | P1 | Add resubmission policy and version history. | One submission is too restrictive for real courses. |
 | P1 | Add a reminder worker with retry-safe email adapter. | Convert the Week 7 log into delivery. |
-| P1 | Add persistent hosting with PostgreSQL and managed files. | The temporary public demo still depends on its application host and tunnel. |
+| P1 | Add persistent hosting with PostgreSQL and managed files. | The hosted demo is a single container with SQLite and local files on one volume. |
 | P2 | Add assignment/round filters and pagination. | Prepare for larger deadline volume. |
 
 ## Deferred by scope decision

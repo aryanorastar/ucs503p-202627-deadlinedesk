@@ -25,7 +25,7 @@ Use-case, class, sequence, activity, state-machine, component, deployment and pa
 
 ## Verification and scope
 
-See the [final verification record](../final-verification.md) and [submission checklist](../FINAL_SUBMISSION_CHECKLIST.md). The public application uses an isolated synthetic dataset and a temporary HTTPS tunnel. The application host and tunnel must remain running; GitHub Pages is the separate documentation site.
+See the [final verification record](../final-verification.md) and [submission checklist](../FINAL_SUBMISSION_CHECKLIST.md). The public application uses an isolated synthetic dataset. Since 30 November 2026 it runs as a container on Railway built from the repository Dockerfile; GitHub Pages is the separate documentation site.
 
 The final version adds assignment-owner access checks, private academic file access, current-user audit activity and open-round checklist enforcement. Reminder delivery, institutional SSO, malware scanning and a production plagiarism detector remain outside scope.
 

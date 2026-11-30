@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Assignment, AuditLog, ChecklistItem, Company, Grade, PlacementRound, ReminderLog, Submission, User
+from core.templatetags.deadline_tags import due_in, due_state
 
 
 @pytest.fixture
@@ -68,8 +69,13 @@ def test_student_checklist_completion_is_idempotent_toggle(users):
     client.force_login(student)
     client.post(reverse("checklist_toggle", args=[item.pk]))
     assert item.completions.filter(student=student).exists()
+    detail = client.get(reverse("round_detail", args=[placement_round.pk])).context
+    assert (detail["ready"], detail["required_done"], detail["required_total"]) == (True, 1, 1)
+    agenda = client.get(reverse("dashboard")).context["agenda"]
+    assert [(row["title"], row["done"], due_state(row["when"])) for row in agenda] == [("Technical Round", True, "soon")]
     client.post(reverse("checklist_toggle", args=[item.pk]))
     assert not item.completions.filter(student=student).exists()
+    assert not client.get(reverse("dashboard")).context["agenda"][0]["done"]
 
 
 @pytest.mark.django_db
@@ -186,6 +192,10 @@ def test_dashboard_does_not_expose_other_users_activity(users):
     response = client.get(reverse("dashboard"))
     assert response.status_code == 200
     assert not list(response.context["recent_activity"])
+    assert response.context["agenda"] == []
+    now = timezone.now() + timedelta(seconds=30)
+    assert [due_state(now + timedelta(hours=hours)) for hours in (-1, 1, 30)] == ["past", "soon", "later"]
+    assert [due_in(now + delta) for delta in (timedelta(days=2), timedelta(hours=1), timedelta(minutes=5), -timedelta(hours=3))] == ["in 2 days", "in 1 hour", "in 5 min", "2 hours ago"]
 
 
 @pytest.mark.django_db
@@ -254,6 +264,9 @@ def test_duplicate_upload_and_invalid_grade_preserve_existing_data(users):
         client.post(reverse("assignment_submit", args=[assignment.pk]), {"file": SimpleUploadedFile("second.txt", b"replacement")})
         assert assignment.submissions.count() == 1
         submission = assignment.submissions.get()
+        assert submission.filename == "first.txt"
+        assert client.get(reverse("assignment_list")).context["assignments"].get().submitted
+        assert client.get(reverse("dashboard")).context["agenda"][0]["done_label"] == "Submitted"
         client.force_login(ta)
         response = client.post(reverse("submission_grade", args=[submission.pk]), {"score": "101", "max_score": "100"})
         assert response.context["form"].errors.get("score")

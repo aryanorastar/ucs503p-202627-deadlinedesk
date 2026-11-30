@@ -1,0 +1,7 @@
+<section class="section" aria-labelledby="activity-heading">
+  <div class="section-head"><div><h2 id="activity-heading">Your recent activity</h2><p>Audit events recorded for your account.</p></div></div>
+  <div class="ledger">
+    {% for event in recent_activity %}<div class="ledger-row is-plain"><span class="item"><strong>{{ event.action_label }}</strong><span class="ref">{{ event.entity_type }} #{{ event.entity_id }}</span></span><time class="state" datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|timesince }} ago</time></div>
+    {% empty %}<div class="empty"><strong>No activity yet.</strong><p>Each action you take here is written to the audit trail and listed with its time.</p></div>{% endfor %}
+  </div>
+</section>

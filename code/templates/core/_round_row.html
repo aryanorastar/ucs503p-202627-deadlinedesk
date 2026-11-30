@@ -1,0 +1,5 @@
+{% load deadline_tags %}<a class="ledger-row" href="{% url 'round_detail' round.pk %}">
+  <span class="due is-{% if round.effective_status == 'open' %}{{ round.closes_at|due_state }}{% else %}later{% endif %}"><b>{{ round.closes_at|date:"d M" }}</b><span>{{ round.closes_at|date:"g:i A" }}</span></span>
+  <span class="item"><strong>{{ round.title }}</strong><span>{{ round.company.name }}</span></span>
+  <span class="state"><span class="stamp stamp-{{ round.effective_status }}">{{ round.effective_status_label }}</span><span>{% if round.effective_status == 'open' %}Closes {{ round.closes_at|due_in }}{% elif round.effective_status == 'published' %}Opens {{ round.opens_at|due_in }}{% elif round.effective_status == 'closed' %}Closed {{ round.closes_at|due_in }}{% elif round.effective_status == 'draft' %}Hidden from students{% endif %}</span></span>
+</a>

@@ -1,25 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Sign in | DeadlineDesk{% endblock %}
-{% block main_class %}auth-layout{% endblock %}
+{% block main_class %}auth{% endblock %}
 {% block content %}
   <section class="auth-intro">
-    <p class="eyebrow">TIET campus deadline system</p>
-    <h1>One desk for every cutoff.</h1>
-    <p>Track placement readiness and academic submissions with clear roles, policies, and timestamps.</p>
-    <div class="auth-facts" aria-label="Project capabilities">
-      <div><strong>3</strong><span>role-based portals</span></div>
-      <div><strong>2</strong><span>end-to-end workflows</span></div>
-      <div><strong>1</strong><span>shared audit trail</span></div>
-    </div>
+    <span class="brand">{% include "_mark.html" %}<span>DeadlineDesk</span></span>
+    <p class="auth-tagline">One desk for every cutoff.</p>
+    <p class="lede">Placement windows and assignment deadlines for TIET, decided by the server clock and the published policy.</p>
   </section>
-  <section class="auth-panel" aria-labelledby="login-heading">
+  <section class="auth-panel panel" aria-labelledby="login-heading">
     <div>
-      <span class="brand-mark auth-mark" aria-hidden="true">DD</span>
-      <h2 id="login-heading">Sign in to DeadlineDesk</h2>
+      <h1 id="login-heading">Sign in to DeadlineDesk</h1>
       <p>Use your assigned student, TA, or placement-admin account.</p>
     </div>
     {% if form.non_field_errors %}
-      <div class="form-errors">{{ form.non_field_errors }}</div>
+      <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}
     <form method="post" class="stack-form">
       {% csrf_token %}
@@ -36,4 +30,9 @@
     </form>
     <p class="auth-help">Demo credentials are documented in the repository README.</p>
   </section>
+  <dl class="auth-roles" aria-label="What each role does here">
+    <div><dt>Student</dt><dd>See what closes next, tick off placement checklists, upload work and read the grade.</dd></div>
+    <div><dt>TA / Faculty</dt><dd>Publish assignments with a late policy, then review and grade submissions.</dd></div>
+    <div><dt>Placement Admin</dt><dd>Publish company rounds with a document checklist and a T-24h reminder record.</dd></div>
+  </dl>
 {% endblock %}

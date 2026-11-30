@@ -4,9 +4,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef
 from django.http import FileResponse, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from .decorators import role_required
@@ -48,9 +49,20 @@ def dashboard(request):
     context = {"now": now, "greeting": greeting}
     if request.user.role == User.Role.STUDENT:
         rounds = PlacementRound.objects.exclude(status__in=[PlacementRound.Status.DRAFT, PlacementRound.Status.ARCHIVED])
+        open_rounds = [item for item in rounds.select_related("company") if item.effective_status == PlacementRound.Status.OPEN][:4]
+        assignments = list(Assignment.objects.filter(due_at__gte=now).order_by("due_at")[:4])
+        submitted_ids = set(Submission.objects.filter(student=request.user).values_list("assignment_id", flat=True))
+        # One time-ordered list answers the student's question: what closes next, and is it handled?
+        agenda = []
+        for item in open_rounds:
+            done, total = _required_progress(item, request.user)
+            agenda.append({"when": item.closes_at, "verb": "Closes", "kind": "Placement", "title": item.title, "meta": item.company.name, "url": reverse("round_detail", args=[item.pk]), "done": bool(total) and done == total, "done_label": "Ready", "progress": f"{done} of {total} required"})
+        for item in assignments:
+            agenda.append({"when": item.due_at, "verb": "Due", "kind": "Assignment", "title": item.title, "meta": item.get_late_policy_display(), "url": reverse("assignment_detail", args=[item.pk]), "done": item.pk in submitted_ids, "done_label": "Submitted", "progress": ""})
         context.update(
-            open_rounds=[item for item in rounds.select_related("company") if item.effective_status == PlacementRound.Status.OPEN][:4],
-            assignments=Assignment.objects.filter(due_at__gte=now).order_by("due_at")[:4],
+            open_rounds=open_rounds,
+            assignments=assignments,
+            agenda=sorted(agenda, key=lambda row: row["when"]),
             recent_submissions=Submission.objects.filter(student=request.user).select_related("assignment")[:4],
         )
     elif request.user.role == User.Role.TA:
@@ -115,11 +127,19 @@ def round_detail(request, pk):
         )
     checklist = [{"item": item, "completed": item.id in completed_ids} for item in items]
     required = [entry for entry in checklist if entry["item"].required]
-    ready = bool(required) and all(entry["completed"] for entry in required)
+    required_done = sum(entry["completed"] for entry in required)
+    ready = bool(required) and required_done == len(required)
     return render(
         request,
         "core/round_detail.html",
-        {"round": placement_round, "checklist": checklist, "ready": ready, "reminders": placement_round.reminders.all()},
+        {
+            "round": placement_round,
+            "checklist": checklist,
+            "ready": ready,
+            "required_done": required_done,
+            "required_total": len(required),
+            "reminders": placement_round.reminders.all(),
+        },
     )
 
 
@@ -178,6 +198,8 @@ def assignment_list(request):
     assignments = Assignment.objects.select_related("created_by").annotate(submission_count=Count("submissions"))
     if request.user.role == User.Role.TA:
         assignments = assignments.filter(created_by=request.user)
+    elif request.user.role == User.Role.STUDENT:
+        assignments = assignments.annotate(submitted=Exists(Submission.objects.filter(assignment=OuterRef("pk"), student=request.user)))
     return render(request, "core/assignment_list.html", {"assignments": assignments})
 
 
@@ -273,7 +295,7 @@ def submission_download(request, pk):
     return FileResponse(
         submission.file.open("rb"),
         as_attachment=True,
-        filename=submission.file.name.rsplit("/", 1)[-1],
+        filename=submission.filename,
     )
 
 
@@ -308,6 +330,12 @@ def submission_grade(request, pk):
         messages.success(request, "Grade published to the student.")
         return redirect("submission_detail", pk=pk)
     return render(request, "core/form.html", {"form": form, "title": f"Grade {submission.student}", "submit_label": "Publish grade"})
+
+
+def _required_progress(placement_round, student):
+    required = placement_round.checklist_items.filter(required=True)
+    done = ChecklistCompletion.objects.filter(student=student, item__in=required).count()
+    return done, required.count()
 
 
 def _check_submission_access(user, submission):

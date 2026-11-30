@@ -1,75 +1,80 @@
 {% extends "base.html" %}
+{% load deadline_tags %}
 {% block title %}Dashboard | DeadlineDesk{% endblock %}
 {% block content %}
-  <header class="page-header">
+  <header class="page-head">
     <div>
-      <p class="eyebrow">{{ user.get_role_display }} portal</p>
-      <h1>Good {{ greeting }}, {{ user.first_name|default:user.username }}.</h1>
-      <p>Here is the work that needs attention next.</p>
+      <h1>Good {{ greeting }}, {{ user.first_name|default:user.username }}</h1>
+      <p class="lede"><time datetime="{{ now|date:'c' }}">{{ now|date:"l j F Y" }}</time> ·
+        {% if user.role == 'student' %}{{ open_rounds|length }} placement round{{ open_rounds|length|pluralize }} open, {{ assignments|length }} assignment{{ assignments|length|pluralize }} coming up
+        {% elif user.role == 'ta' %}{{ pending_submissions|length }} submission{{ pending_submissions|length|pluralize }} waiting for review, {{ assignments|length }} assignment{{ assignments|length|pluralize }} published
+        {% else %}{{ rounds|length }} placement round{{ rounds|length|pluralize }} tracked, {{ scheduled_reminders|length }} reminder{{ scheduled_reminders|length|pluralize }} scheduled{% endif %}
+      </p>
     </div>
-    <time class="date-block" datetime="{{ now|date:'c' }}"><strong>{{ now|date:"d" }}</strong><span>{{ now|date:"M Y" }}</span></time>
+    {% if user.role == 'ta' %}<a class="button button-primary" href="{% url 'assignment_create' %}">Publish assignment</a>
+    {% elif user.role == 'placement_admin' %}<div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div>{% endif %}
   </header>
 
   {% if user.role == 'student' %}
-    <section class="status-overview" aria-label="Student workflow summary">
-      <div><span>Placement</span><strong>{{ open_rounds|length }} open</strong><small>rounds requiring attention</small></div>
-      <div><span>Academics</span><strong>{{ assignments|length }} upcoming</strong><small>deadlines in your queue</small></div>
-      <div><span>Activity</span><strong>{{ recent_submissions|length }} recent</strong><small>submission records available</small></div>
-    </section>
-  {% elif user.role == 'ta' %}
-    <section class="status-overview" aria-label="Teaching assistant workflow summary">
-      <div><span>Assignments</span><strong>{{ assignments|length }} published</strong><small>active academic dropboxes</small></div>
-      <div><span>Review queue</span><strong>{{ pending_submissions|length }} waiting</strong><small>submissions needing action</small></div>
-      <div><span>Audit trail</span><strong>{{ recent_activity|length }} events</strong><small>recent workflow activity</small></div>
-    </section>
-  {% else %}
-    <section class="status-overview" aria-label="Placement administrator workflow summary">
-      <div><span>Rounds</span><strong>{{ rounds|length }} tracked</strong><small>draft, open, or closed</small></div>
-      <div><span>Reminders</span><strong>{{ scheduled_reminders|length }} scheduled</strong><small>database delivery records</small></div>
-      <div><span>Audit trail</span><strong>{{ recent_activity|length }} events</strong><small>recent placement activity</small></div>
-    </section>
-  {% endif %}
-
-  {% if user.role == 'student' %}
-    <section class="section-block">
-      <div class="section-heading"><div><h2>Open placement rounds</h2><p>Complete every required item before the window closes.</p></div><a href="{% url 'placement_list' %}">View all</a></div>
-      <div class="record-grid record-grid-featured">
-        {% for round in open_rounds %}
-          <a class="record-card" href="{% url 'round_detail' round.pk %}"><span class="record-kicker">{{ round.company.name }}</span><h3>{{ round.title }}</h3><p>Closes {{ round.closes_at|date:"d M, g:i A" }}</p><span class="status status-open">Open</span></a>
-        {% empty %}<div class="empty-state"><h3>No open rounds</h3><p>Published placement rounds will appear here.</p></div>{% endfor %}
+    <section class="section" aria-labelledby="due-heading">
+      <div class="section-head"><div><h2 id="due-heading">Due next</h2><p>Open placement rounds and upcoming assignments, soonest first.</p></div><div class="section-links"><a class="more" href="{% url 'placement_list' %}">All rounds</a><a class="more" href="{% url 'assignment_list' %}">All assignments</a></div></div>
+      <div class="ledger">
+        <div class="ledger-head" aria-hidden="true"><span>Due</span><span>Item</span><span>Status</span></div>
+        {% for row in agenda %}{% with state=row.when|due_state %}<a class="ledger-row" href="{{ row.url }}">
+          <span class="due is-{{ state }}"><b>{{ row.when|date:"d M" }}</b><span>{{ row.when|date:"g:i A" }}</span></span>
+          <span class="item"><strong>{{ row.title }}</strong><span>{{ row.kind }} · {{ row.meta }}</span></span>
+          <span class="state">{% if row.done %}<span class="stamp stamp-ok">{{ row.done_label }}</span>{% elif row.progress %}<span>{{ row.progress }}</span>{% endif %}<span class="is-{{ state }}">{{ row.verb }} {{ row.when|due_in }}</span></span>
+        </a>{% endwith %}
+        {% empty %}<div class="empty"><strong>Nothing is due.</strong><p>Published placement rounds and assignments appear here in deadline order.</p></div>{% endfor %}
       </div>
     </section>
-    <div class="dashboard-split">
-      <section class="section-block"><div class="section-heading"><div><h2>Upcoming assignments</h2><p>Deadlines shown in India Standard Time.</p></div><a href="{% url 'assignment_list' %}">View all</a></div>
-        <div class="record-list">{% for assignment in assignments %}<a href="{% url 'assignment_detail' assignment.pk %}"><div><strong>{{ assignment.title }}</strong><span>{{ assignment.get_late_policy_display }}</span></div><time>{{ assignment.due_at|date:"d M, g:i A" }}</time></a>{% empty %}<div class="empty-state compact"><p>No upcoming assignments.</p></div>{% endfor %}</div>
+    <div class="split">
+      <section class="section" aria-labelledby="submissions-heading">
+        <div class="section-head"><div><h2 id="submissions-heading">Recent submissions</h2><p>Receipts for the work you have uploaded.</p></div></div>
+        <div class="ledger">
+          {% for item in recent_submissions %}<a class="ledger-row" href="{% url 'submission_detail' item.pk %}"><span class="due"><b>{{ item.submitted_at|date:"d M" }}</b><span>{{ item.submitted_at|date:"g:i A" }}</span></span><span class="item"><strong>{{ item.assignment.title }}</strong><span>{{ item.get_late_status_display }}</span></span><span class="state"><span class="stamp stamp-{{ item.status }}">{{ item.get_status_display }}</span></span></a>
+          {% empty %}<div class="empty"><strong>No submissions yet.</strong><p>When you upload work, its receipt appears here with the server timestamp and late decision.</p></div>{% endfor %}
+        </div>
       </section>
-      <section class="section-block"><div class="section-heading"><div><h2>Recent submissions</h2><p>Your latest academic activity.</p></div></div>
-        <div class="record-list">{% for item in recent_submissions %}<a href="{% url 'submission_detail' item.pk %}"><div><strong>{{ item.assignment.title }}</strong><span>{{ item.get_late_status_display }}</span></div><span class="status">{{ item.get_status_display }}</span></a>{% empty %}<div class="empty-state compact"><p>No submissions yet.</p></div>{% endfor %}</div>
-      </section>
+      {% include "core/_activity.html" %}
     </div>
   {% elif user.role == 'ta' %}
-    <div class="action-strip"><div><strong>Academic Dropbox</strong><span>Publish a deadline and apply its late policy automatically.</span></div><a class="button button-primary" href="{% url 'assignment_create' %}">Publish assignment</a></div>
-    <div class="dashboard-split">
-      <section class="section-block"><div class="section-heading"><div><h2>Your assignments</h2><p>Submission counts update automatically.</p></div><a href="{% url 'assignment_list' %}">View all</a></div>
-        <div class="record-list">{% for assignment in assignments %}<a href="{% url 'assignment_detail' assignment.pk %}"><div><strong>{{ assignment.title }}</strong><span>Due {{ assignment.due_at|date:"d M, g:i A" }}</span></div><span>{{ assignment.submission_count }} submitted</span></a>{% empty %}<div class="empty-state compact"><p>No assignments published.</p></div>{% endfor %}</div>
+    <section class="section" aria-labelledby="review-heading">
+      <div class="section-head"><div><h2 id="review-heading">Needs review</h2><p>Submissions not yet graded.</p></div></div>
+      <div class="ledger">
+        {% if pending_submissions %}<div class="ledger-head" aria-hidden="true"><span>Received</span><span>Student</span><span>Status</span></div>{% endif %}
+        {% for item in pending_submissions %}<a class="ledger-row" href="{% url 'submission_detail' item.pk %}"><span class="due"><b>{{ item.submitted_at|date:"d M" }}</b><span>{{ item.submitted_at|date:"g:i A" }}</span></span><span class="item"><strong>{{ item.student }}</strong><span>{{ item.assignment.title }}</span></span><span class="state"><span class="stamp stamp-{{ item.status }}">{{ item.get_status_display }}</span><span>{{ item.get_late_status_display }}</span></span></a>
+        {% empty %}<div class="empty"><strong>Review queue is clear.</strong><p>New submissions to your assignments appear here until you publish a grade.</p></div>{% endfor %}
+      </div>
+    </section>
+    <div class="split">
+      <section class="section" aria-labelledby="assignments-heading">
+        <div class="section-head"><div><h2 id="assignments-heading">Your assignments</h2><p>Submission counts update automatically.</p></div><a class="more" href="{% url 'assignment_list' %}">View all</a></div>
+        <div class="ledger">
+          {% for assignment in assignments %}{% include "core/_assignment_row.html" %}
+          {% empty %}<div class="empty"><strong>No assignments published.</strong><p>Publish a deadline and its late policy is applied to every upload automatically.</p><a class="button button-primary" href="{% url 'assignment_create' %}">Publish assignment</a></div>{% endfor %}
+        </div>
       </section>
-      <section class="section-block"><div class="section-heading"><div><h2>Needs review</h2><p>Submissions not yet graded.</p></div></div>
-        <div class="record-list">{% for item in pending_submissions %}<a href="{% url 'submission_detail' item.pk %}"><div><strong>{{ item.student }}</strong><span>{{ item.assignment.title }}</span></div><span class="status">{{ item.get_status_display }}</span></a>{% empty %}<div class="empty-state compact"><p>Review queue is clear.</p></div>{% endfor %}</div>
-      </section>
+      {% include "core/_activity.html" %}
     </div>
   {% else %}
-    <div class="action-strip"><div><strong>Placement Track</strong><span>Create a company round, checklist, and T-24h reminder log.</span></div><div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div></div>
-    <div class="dashboard-split">
-      <section class="section-block"><div class="section-heading"><div><h2>Placement rounds</h2><p>Draft, publish, open, and close windows.</p></div><a href="{% url 'placement_list' %}">View all</a></div>
-        <div class="record-list">{% for round in rounds %}<a href="{% url 'round_detail' round.pk %}"><div><strong>{{ round.company.name }}</strong><span>{{ round.title }}</span></div><span class="status">{{ round.effective_status_label }}</span></a>{% empty %}<div class="empty-state compact"><p>No rounds created.</p></div>{% endfor %}</div>
+    <section class="section" aria-labelledby="rounds-heading">
+      <div class="section-head"><div><h2 id="rounds-heading">Placement rounds</h2><p>Draft, publish, open, and close windows.</p></div><a class="more" href="{% url 'placement_list' %}">View all</a></div>
+      <div class="ledger">
+        {% if rounds %}<div class="ledger-head" aria-hidden="true"><span>Closes</span><span>Round</span><span>Status</span></div>{% endif %}
+        {% for round in rounds %}{% include "core/_round_row.html" %}
+        {% empty %}<div class="empty"><strong>No rounds created.</strong><p>Add a company, then create its first round as a draft. Students see it once you publish.</p><div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div></div>{% endfor %}
+      </div>
+    </section>
+    <div class="split">
+      <section class="section" aria-labelledby="reminders-heading">
+        <div class="section-head"><div><h2 id="reminders-heading">Reminder log</h2><p>Database-first delivery record for the prototype.</p></div></div>
+        <div class="ledger">
+          {% for reminder in scheduled_reminders %}<a class="ledger-row" href="{% url 'round_detail' reminder.placement_round.pk %}"><span class="due"><b>{{ reminder.scheduled_for|date:"d M" }}</b><span>{{ reminder.scheduled_for|date:"g:i A" }}</span></span><span class="item"><strong>{{ reminder.placement_round.company.name }}</strong><span>{{ reminder.placement_round.title }}</span></span><span class="state"><span class="stamp stamp-{{ reminder.status }}">{{ reminder.get_status_display }}</span></span></a>
+          {% empty %}<div class="empty"><strong>No reminders scheduled.</strong><p>Publishing a round records a reminder 24 hours before it closes.</p></div>{% endfor %}
+        </div>
       </section>
-      <section class="section-block"><div class="section-heading"><div><h2>Reminder log</h2><p>Database-first delivery record for the prototype.</p></div></div>
-        <div class="record-list">{% for reminder in scheduled_reminders %}<a href="{% url 'round_detail' reminder.placement_round.pk %}"><div><strong>{{ reminder.placement_round.company.name }}</strong><span>{{ reminder.placement_round.title }}</span></div><time>{{ reminder.scheduled_for|date:"d M, g:i A" }}</time></a>{% empty %}<div class="empty-state compact"><p>No reminders scheduled.</p></div>{% endfor %}</div>
-      </section>
+      {% include "core/_activity.html" %}
     </div>
   {% endif %}
-
-  <section class="section-block activity-block"><div class="section-heading"><div><h2>Recent activity</h2><p>Persistent audit events from both modules.</p></div></div>
-    <div class="activity-grid">{% for event in recent_activity %}<div><strong>{{ event.action_label }}</strong><span>{{ event.actor|default:"System" }} on {{ event.entity_type }} #{{ event.entity_id }}</span><time>{{ event.created_at|timesince }} ago</time></div>{% empty %}<div class="empty-state compact"><p>Activity will appear after the first action.</p></div>{% endfor %}</div>
-  </section>
 {% endblock %}

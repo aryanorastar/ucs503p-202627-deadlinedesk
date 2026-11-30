@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} | DeadlineDesk{% endblock %}
 {% block content %}
-  <div class="form-layout">
-    <header><a class="back-link" href="javascript:history.back()">Back</a><h1>{{ title }}</h1>{% if notice %}<p class="notice">{{ notice }}</p>{% else %}<p>Fields marked with an asterisk are required.</p>{% endif %}</header>
-    <form method="post" enctype="multipart/form-data" class="form-panel" novalidate>
+  <div class="form-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="javascript:history.back()">Back</a></nav>
+    <header class="page-head"><div><h1>{{ title }}</h1>{% if notice %}<p class="lede">{{ notice }}.</p>{% else %}<p class="lede">Every field is required unless it is marked optional.</p>{% endif %}</div></header>
+    <form method="post" enctype="multipart/form-data" class="panel form-panel" novalidate>
       {% csrf_token %}
-      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <div class="field{% if field.errors %} field-error{% endif %}">
-          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>
+        {% if field.field.widget.input_type == 'checkbox' %}
+        <div class="field field-check{% if field.errors %} field-error{% endif %}">
           {{ field }}
-          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
-          {% for error in field.errors %}<span class="error-text">{{ error }}</span>{% endfor %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% else %}
+        <div class="field{% if field.errors %} field-error{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %}<span class="optional">Optional</span>{% endif %}</label>
+          {{ field }}
+        {% endif %}
+          {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<span class="error-text" id="{{ field.auto_id }}_error">{{ error }}</span>{% endfor %}
         </div>
       {% endfor %}
       <div class="button-row"><button class="button button-primary" type="submit">{{ submit_label }}</button><a class="button button-quiet" href="javascript:history.back()">Cancel</a></div>

@@ -148,9 +148,8 @@ async function image(s,rel,x,y,w,h,alt) {
  items.forEach(([name,meaning],i)=>{const col=i<4?0:1;const y=195+(i%4)*102;const x=72+col*590;text(s,name,x,y,255,50,27,C.navy,true);text(s,meaning,x,y+42,520,46,23,C.muted);});
 }
 {
- const s=slide('Your Solution','Demonstration deployment','Source: docs/uml/07-deployment/diagram.drawio, scripts/run_demo.py, Dockerfile. The diagram shows the 25 November topology: a temporary HTTPS tunnel to a local Gunicorn process. Since 30 November the same Dockerfile runs as a container on Railway with a persistent /data volume; the tunnel address did not survive the host sleeping. GitHub Pages serves documentation separately.');
- await image(s,'docs/uml/07-deployment/diagram.png',72,150,1136,430,'Demo deployment topology');
- text(s,'Diagram: the 25 November tunnel setup. Since 30 November the same Dockerfile runs as a container on Railway with a /data volume.',72,596,1136,60,21,C.muted);
+ const s=slide('Your Solution','Demonstration deployment','Source: docs/uml/07-deployment/diagram.drawio, scripts/run_demo.py, Dockerfile. Since 30 November the repository Dockerfile runs as a container on Railway with a persistent /data volume for SQLite and uploads. Until then a temporary HTTPS tunnel reached a local Gunicorn process; its address did not survive the host sleeping, and it remains the fallback. GitHub Pages serves documentation separately.');
+ await image(s,'docs/uml/07-deployment/diagram.png',72,160,1136,465,'Demo deployment topology');
 }
 {
  const s=slide('Your Solution','Project schedule','Source: docs/gantt-chart/gantt-chart.drawio. The original W3-4 proposal phase is reconstructed. W4-7 journals and dated October/November revisions supply the evidence. December 1 is a scheduled evaluation milestone.');

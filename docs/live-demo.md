@@ -2,7 +2,7 @@
 
 Evaluation: **1 December 2026, 8:00 AM, Lab 105**.
 
-[Open the temporary DeadlineDesk application](https://complete-guarantee-probability-learned.trycloudflare.com/)
+[Open the temporary DeadlineDesk application](https://ciao-charity-create-distant.trycloudflare.com/)
 
 This URL exposes a Gunicorn/Django process through a temporary HTTPS tunnel. It uses an isolated synthetic database and media directory. The application host and tunnel must remain running. Restarting the tunnel creates a new URL, which must be updated here before sharing. There is no uptime guarantee through evaluation day.
 

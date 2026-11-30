@@ -10,7 +10,9 @@
   <link rel="alternate icon" href="{% static 'favicon.png' %}">
   <link rel="preload" href="{% static 'fonts/HankenGrotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/transitions.js' %}"></script>
   <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% static 'js/stamp.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -58,6 +60,5 @@
       </div>
     </footer>
   {% endif %}
-  {% block scripts %}{% endblock %}
 </body>
 </html>

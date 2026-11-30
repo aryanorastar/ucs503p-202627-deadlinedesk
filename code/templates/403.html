@@ -1,3 +1,3 @@
 {% extends "base.html" %}
 {% block title %}Access denied | DeadlineDesk{% endblock %}
-{% block content %}<div class="panel page-error"><h1>That action belongs to another role.</h1><p>Return to your dashboard and continue with the tasks available to your account.</p><div class="button-row"><a class="button button-primary" href="{% url 'dashboard' %}">Go to dashboard</a><span class="ref">Error 403</span></div></div>{% endblock %}
+{% block content %}<div class="panel page-error"><span class="stamp stamp-late stamp-lg" data-press="always">403<small>Access denied</small></span><h1>That action belongs to another role.</h1><p>Return to your dashboard and continue with the tasks available to your account.</p><div class="button-row"><a class="button button-primary" href="{% url 'dashboard' %}">Go to dashboard</a><span class="ref">Error 403</span></div></div>{% endblock %}

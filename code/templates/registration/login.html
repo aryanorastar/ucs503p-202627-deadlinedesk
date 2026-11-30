@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load static %}
 {% block title %}Sign in | DeadlineDesk{% endblock %}
 {% block main_class %}hero{% endblock %}
 {% block head %}{# The stamp is this page's own entrance and exit, and a WebGL canvas snapshots badly, so skip the cross-fade here. #}
@@ -30,4 +29,3 @@
     </dl>
   </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/stamp.js' %}" defer></script>{% endblock %}

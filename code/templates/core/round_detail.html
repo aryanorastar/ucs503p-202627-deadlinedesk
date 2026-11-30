@@ -3,20 +3,20 @@
 {% block title %}{{ round.title }} | DeadlineDesk{% endblock %}
 {% block content %}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'placement_list' %}">All placement rounds</a><span aria-hidden="true">/</span><span>{{ round.company.name }}</span></nav>
-  <header class="page-head"><div><h1>{{ round.title }}</h1><p class="lede">Application window: <time>{{ round.opens_at|date:"d M Y, g:i A" }}</time> to <time>{{ round.closes_at|date:"d M Y, g:i A" }}</time></p></div><span class="stamp stamp-{{ round.effective_status }}">{{ round.effective_status_label }}</span></header>
+  <header class="page-head"><div><h1 class="record-title">{{ round.title }}</h1><p class="lede">Application window: <time>{{ round.opens_at|date:"d M Y, g:i A" }}</time> to <time>{{ round.closes_at|date:"d M Y, g:i A" }}</time></p></div><span class="stamp stamp-{{ round.effective_status }}">{{ round.effective_status_label }}</span></header>
 
   {% if user.role == 'placement_admin' and round.status == 'draft' %}
     <div class="callout callout-draft"><div><strong>Ready to publish?</strong><span>Publishing makes the round visible and creates its T-24h reminder log.</span></div><form method="post" action="{% url 'round_publish' round.pk %}">{% csrf_token %}<button class="button button-primary" type="submit">Publish round</button></form></div>
   {% endif %}
 
   {% if user.role == 'student' %}
-    <div class="callout">
+    <div class="callout" data-ready-key="round-{{ round.pk }}" data-ready="{{ ready|yesno:'1,0' }}">
       <div>
         <strong>{% if ready %}Every required item is complete.{% else %}Checklist in progress{% endif %}</strong>
         <span>{{ required_done }} of {{ required_total }} required item{{ required_total|pluralize }} done.{% if not ready %} Complete all required items before the round closes.{% endif %}{% if round.effective_status == 'open' %} Closes {{ round.closes_at|due_in }}.{% else %} The checklist can only be changed while the round is open.{% endif %}</span>
         <div class="progress" aria-hidden="true">{% for entry in checklist %}{% if entry.item.required %}<span{% if entry.completed %} class="is-done"{% endif %}></span>{% endif %}{% endfor %}</div>
       </div>
-      {% if ready %}<span class="stamp stamp-ok stamp-lg">Ready to apply</span>{% endif %}
+      {% if ready %}<span class="stamp stamp-ok stamp-lg" data-press="ready" data-key="round-{{ round.pk }}">Ready to apply</span>{% endif %}
     </div>
   {% endif %}
 

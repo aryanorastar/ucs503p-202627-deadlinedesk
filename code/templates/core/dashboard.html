@@ -15,6 +15,13 @@
     {% elif user.role == 'placement_admin' %}<div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div>{% endif %}
   </header>
 
+  {% if next_deadline %}
+    <a class="cutoff" href="{{ next_deadline.url }}">
+      <span class="cutoff-what"><strong>{{ next_deadline.title }}</strong><span>Next cutoff. {{ next_deadline.verb }} {{ next_deadline.when|date:"l j F, g:i A" }}.</span></span>
+      <time data-countdown datetime="{{ next_deadline.when|date:'c' }}" data-now="{{ now|date:'c' }}"><span class="cutoff-fallback">{{ next_deadline.when|due_in }}</span></time>
+    </a>
+  {% endif %}
+
   {% if user.role == 'student' %}
     <section class="section" aria-labelledby="due-heading">
       <div class="section-head"><div><h2 id="due-heading">Due next</h2><p>Open placement rounds and upcoming assignments, soonest first.</p></div><div class="section-links"><a class="more" href="{% url 'placement_list' %}">All rounds</a><a class="more" href="{% url 'assignment_list' %}">All assignments</a></div></div>

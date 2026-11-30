@@ -59,18 +59,28 @@ def dashboard(request):
             agenda.append({"when": item.closes_at, "verb": "Closes", "kind": "Placement", "title": item.title, "meta": item.company.name, "url": reverse("round_detail", args=[item.pk]), "done": bool(total) and done == total, "done_label": "Ready", "progress": f"{done} of {total} required"})
         for item in assignments:
             agenda.append({"when": item.due_at, "verb": "Due", "kind": "Assignment", "title": item.title, "meta": item.get_late_policy_display(), "url": reverse("assignment_detail", args=[item.pk]), "done": item.pk in submitted_ids, "done_label": "Submitted", "progress": ""})
+        agenda.sort(key=lambda row: row["when"])
+        pending = [row for row in agenda if not row["done"]] or agenda
+        context["next_deadline"] = pending[0] if pending else None
         context.update(
             open_rounds=open_rounds,
             assignments=assignments,
-            agenda=sorted(agenda, key=lambda row: row["when"]),
+            agenda=agenda,
             recent_submissions=Submission.objects.filter(student=request.user).select_related("assignment")[:4],
         )
     elif request.user.role == User.Role.TA:
+        upcoming = Assignment.objects.filter(created_by=request.user, due_at__gte=now).order_by("due_at").first()
+        context["next_deadline"] = upcoming and {"when": upcoming.due_at, "verb": "Due", "title": upcoming.title, "url": reverse("assignment_detail", args=[upcoming.pk])}
         context.update(
             assignments=Assignment.objects.filter(created_by=request.user).annotate(submission_count=Count("submissions"))[:5],
             pending_submissions=Submission.objects.filter(assignment__created_by=request.user).exclude(status=Submission.Status.GRADED).select_related("assignment", "student")[:6],
         )
     else:
+        closing = (
+            PlacementRound.objects.exclude(status__in=[PlacementRound.Status.DRAFT, PlacementRound.Status.ARCHIVED])
+            .filter(closes_at__gte=now).select_related("company").order_by("closes_at").first()
+        )
+        context["next_deadline"] = closing and {"when": closing.closes_at, "verb": "Closes", "title": f"{closing.company.name}: {closing.title}", "url": reverse("round_detail", args=[closing.pk])}
         context.update(
             rounds=PlacementRound.objects.select_related("company")[:6],
             scheduled_reminders=ReminderLog.objects.filter(status=ReminderLog.Status.SCHEDULED).select_related("placement_round__company")[:5],

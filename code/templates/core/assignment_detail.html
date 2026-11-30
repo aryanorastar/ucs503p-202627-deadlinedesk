@@ -3,7 +3,7 @@
 {% block title %}{{ assignment.title }} | DeadlineDesk{% endblock %}
 {% block content %}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'assignment_list' %}">All assignments</a></nav>
-  <header class="page-head"><div><h1>{{ assignment.title }}</h1><p class="lede">Published by {{ assignment.created_by }}. Due <time>{{ assignment.due_at|date:"d M Y, g:i A" }}</time> IST.</p></div>{% if user.role == 'student' and not submission and decision.accepted %}<a class="button button-primary" href="{% url 'assignment_submit' assignment.pk %}">Submit work</a>{% endif %}</header>
+  <header class="page-head"><div><h1 class="record-title">{{ assignment.title }}</h1><p class="lede">Published by {{ assignment.created_by }}. Due <time>{{ assignment.due_at|date:"d M Y, g:i A" }}</time> IST.</p></div>{% if user.role == 'student' and not submission and decision.accepted %}<a class="button button-primary" href="{% url 'assignment_submit' assignment.pk %}">Submit work</a>{% endif %}</header>
   <dl class="facts">
     <div><dt>Due</dt><dd>{{ assignment.due_at|due_in|capfirst }}<small><time>{{ assignment.due_at|date:"d M Y, g:i A" }}</time></small></dd></div>
     <div><dt>Late policy</dt><dd>{{ assignment.get_late_policy_display }}<small>{% if assignment.late_policy == 'grace' %}{{ assignment.grace_minutes }} minutes, no penalty{% elif assignment.late_policy == 'penalty' %}{{ assignment.penalty_percent }}% penalty{% else %}No uploads after the deadline{% endif %}</small></dd></div>

@@ -9,8 +9,8 @@
     <li{% if submission.status == 'graded' %} class="is-done" aria-current="step"{% endif %}>Graded</li>
   </ol>
   <div class="receipt">
-    <span class="stamp stamp-published stamp-lg">Received<small><time datetime="{{ submission.submitted_at|date:'c' }}">{{ submission.submitted_at|date:"d M Y, g:i:s A" }}</time> IST</small></span>
-    <span class="stamp stamp-{{ submission.late_status }} stamp-lg">{{ submission.get_late_status_display }}<small>{% if submission.penalty_percent %}{{ submission.penalty_percent }}% penalty recorded{% else %}No penalty{% endif %}</small></span>
+    <span class="stamp stamp-published stamp-lg"{% if submission.status == 'submitted' %} data-press="flash"{% endif %}>Received<small><time datetime="{{ submission.submitted_at|date:'c' }}">{{ submission.submitted_at|date:"d M Y, g:i:s A" }}</time> IST</small></span>
+    <span class="stamp stamp-{{ submission.late_status }} stamp-lg"{% if submission.status == 'submitted' %} data-press="flash"{% endif %}>{{ submission.get_late_status_display }}<small>{% if submission.penalty_percent %}{{ submission.penalty_percent }}% penalty recorded{% else %}No penalty{% endif %}</small></span>
   </div>
   <dl class="facts">
     <div><dt>Status</dt><dd>{{ submission.get_status_display }}</dd></div>
@@ -21,7 +21,7 @@
   <div class="split">
     <section class="section panel prose"><h2>Submitted work</h2><p><a href="{% url 'submission_download' submission.pk %}">Download {{ submission.filename }}</a></p>{% if submission.note %}<h3>Student note</h3><p>{{ submission.note }}</p>{% endif %}<p class="note"><strong>Similarity scope.</strong> This score is simple token overlap for text files. It is not a plagiarism verdict.</p></section>
     <aside class="section"><div class="section-head"><div><h2>Grade</h2><p>Feedback becomes visible immediately after publishing.</p></div></div>
-      {% if grade %}<div class="panel grade"><strong class="grade-score">{{ grade.score|floatformat:"-2" }} / {{ grade.max_score|floatformat:"-2" }}</strong><p>{{ grade.feedback|default:"No written feedback." }}</p><span>Graded by {{ grade.graded_by }}</span></div>
+      {% if grade %}<div class="panel grade"><div class="grade-top"><strong class="grade-score">{{ grade.score|floatformat:"-2" }} / {{ grade.max_score|floatformat:"-2" }}</strong><span class="stamp stamp-ok stamp-lg" data-press="flash">Graded</span></div><p>{{ grade.feedback|default:"No written feedback." }}</p><span>Graded by {{ grade.graded_by }}</span></div>
       {% elif user.role == 'ta' %}<div class="panel empty"><strong>No grade has been published.</strong><p>Start a review to mark the work as being read, or grade it directly.</p><div class="button-row">{% if submission.status == 'submitted' %}<form method="post" action="{% url 'submission_review' submission.pk %}">{% csrf_token %}<button class="button button-secondary" type="submit">Start review</button></form>{% endif %}<a class="button button-primary" href="{% url 'submission_grade' submission.pk %}">Grade work</a></div></div>
       {% else %}<div class="panel empty"><strong>Not graded yet.</strong><p>Your TA has not published a grade yet. The score and feedback appear here as soon as they do.</p></div>{% endif %}
     </aside>

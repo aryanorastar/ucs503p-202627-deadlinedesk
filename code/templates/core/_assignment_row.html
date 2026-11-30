@@ -1,0 +1,5 @@
+{% load deadline_tags %}{% with state=assignment.due_at|due_state %}<a class="ledger-row" href="{% url 'assignment_detail' assignment.pk %}">
+  <span class="due is-{{ state }}"><b>{{ assignment.due_at|date:"d M" }}</b><span>{{ assignment.due_at|date:"g:i A" }}</span></span>
+  <span class="item"><strong>{{ assignment.title }}</strong><span>{{ assignment.get_late_policy_display }}{% if user.role != 'student' %} · {{ assignment.submission_count }} submission{{ assignment.submission_count|pluralize }}{% endif %}</span></span>
+  <span class="state">{% if assignment.submitted %}<span class="stamp stamp-ok">Submitted</span>{% elif state == 'past' %}<span class="stamp">Past due</span>{% endif %}<span class="is-{{ state }}">Due {{ assignment.due_at|due_in }}</span></span>
+</a>{% endwith %}

@@ -54,6 +54,9 @@ class AssignmentForm(forms.ModelForm):
         self.fields["due_at"].input_formats = ["%Y-%m-%dT%H:%M"]
         self.fields["grace_minutes"].help_text = "Used only for the grace-window policy."
         self.fields["penalty_percent"].help_text = "Used only for accept-with-penalty."
+        # app.js shows only the setting that matches the chosen late policy.
+        self.fields["grace_minutes"].widget.attrs["data-policy"] = Assignment.LatePolicy.GRACE
+        self.fields["penalty_percent"].widget.attrs["data-policy"] = Assignment.LatePolicy.PENALTY
 
     def clean(self):
         cleaned = super().clean()

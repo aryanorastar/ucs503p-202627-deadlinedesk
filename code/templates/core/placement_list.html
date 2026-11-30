@@ -1,11 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Placement | DeadlineDesk{% endblock %}
 {% block content %}
-  <header class="page-header"><div><p class="eyebrow">Placement Track</p><h1>Companies and rounds</h1><p>Application windows, required documents, readiness, and reminders.</p></div>{% if user.role == 'placement_admin' %}<div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div>{% endif %}</header>
-  <section class="section-block">
-    <div class="record-grid">
-      {% for round in rounds %}<a class="record-card" href="{% url 'round_detail' round.pk %}"><span class="record-kicker">{{ round.company.name }}</span><h2>{{ round.title }}</h2><p>{{ round.opens_at|date:"d M, g:i A" }} to {{ round.closes_at|date:"d M, g:i A" }}</p><span class="status status-{{ round.effective_status }}">{{ round.effective_status_label }}</span></a>
-      {% empty %}<div class="empty-state"><h2>No placement rounds</h2><p>{% if user.role == 'placement_admin' %}Create a company and its first round to begin.{% else %}Published rounds will appear here.{% endif %}</p></div>{% endfor %}
-    </div>
-  </section>
+  <header class="page-head"><div><h1>Placement rounds</h1><p class="lede">Application windows, required documents, readiness, and reminders.</p></div>{% if user.role == 'placement_admin' %}<div class="button-row"><a class="button button-secondary" href="{% url 'company_create' %}">Add company</a><a class="button button-primary" href="{% url 'round_create' %}">Create round</a></div>{% endif %}</header>
+  <div class="ledger">
+    {% if rounds %}<div class="ledger-head" aria-hidden="true"><span>Closes</span><span>Round</span><span>Status</span></div>{% endif %}
+    {% for round in rounds %}{% include "core/_round_row.html" %}
+    {% empty %}<div class="empty"><strong>No placement rounds</strong><p>{% if user.role == 'placement_admin' %}Create a company and its first round to begin.{% else %}Published rounds will appear here.{% endif %}</p></div>{% endfor %}
+  </div>
+  {% if user.role == 'placement_admin' %}
+    <section class="section" aria-labelledby="companies-heading">
+      <div class="section-head"><div><h2 id="companies-heading">Companies</h2><p>Each round belongs to one company.</p></div></div>
+      <div class="ledger">
+        {% for company in companies %}<div class="ledger-row is-plain"><span class="item"><strong>{{ company.name }}</strong>{% if company.description %}<span>{{ company.description }}</span>{% endif %}</span><span class="state"><a class="more" href="{% url 'round_create' %}?company={{ company.pk }}" aria-label="Create round for {{ company.name }}">Create round</a></span></div>
+        {% empty %}<div class="empty"><strong>No companies yet.</strong><p>Add a company before creating its first round.</p></div>{% endfor %}
+      </div>
+    </section>
+  {% endif %}
 {% endblock %}

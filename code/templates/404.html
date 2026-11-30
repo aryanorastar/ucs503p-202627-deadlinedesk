@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Page not found | DeadlineDesk{% endblock %}
+{% block content %}<div class="panel page-error"><h1>There is no page at this address.</h1><p>The link may be mistyped, or the record may have been removed. Your dashboard lists everything open to your account.</p><div class="button-row"><a class="button button-primary" href="{% url 'dashboard' %}">Go to dashboard</a><span class="ref">Error 404</span></div></div>{% endblock %}

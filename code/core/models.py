@@ -164,6 +164,10 @@ class Submission(models.Model):
     def __str__(self):
         return f"{self.student} - {self.assignment}"
 
+    @property
+    def filename(self):
+        return self.file.name.rsplit("/", 1)[-1]
+
 
 class Grade(models.Model):
     submission = models.OneToOneField(Submission, on_delete=models.CASCADE, related_name="grade")

@@ -6,31 +6,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}DeadlineDesk{% endblock %}</title>
-  <link rel="icon" href="{% static 'favicon.png' %}">
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="alternate icon" href="{% static 'favicon.png' %}">
+  <link rel="preload" href="{% static 'fonts/HankenGrotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   {% if user.is_authenticated %}
     <header class="site-header">
       <div class="shell nav-shell">
-        <a class="brand" href="{% url 'dashboard' %}" aria-label="DeadlineDesk dashboard">
-          <span class="brand-mark" aria-hidden="true">DD</span>
-          <span>DeadlineDesk</span>
-        </a>
+        <a class="brand" href="{% url 'dashboard' %}" aria-label="DeadlineDesk dashboard">{% include "_mark.html" %}<span>DeadlineDesk</span></a>
         <nav class="main-nav" aria-label="Primary navigation">
           <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
           <a href="{% url 'placement_list' %}"{% if 'placement' in request.path %} aria-current="page"{% endif %}>Placement</a>
           <a href="{% url 'assignment_list' %}"{% if 'academic' in request.path or 'submission' in request.path %} aria-current="page"{% endif %}>Academics</a>
         </nav>
-        <div class="account-area">
+        <div class="account">
           <div class="account-copy">
             <strong>{{ user.get_full_name|default:user.username }}</strong>
             <span>{{ user.get_role_display }}</span>
           </div>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button class="button button-quiet" type="submit">Sign out</button>
+            <button class="button button-secondary" type="submit">Sign out</button>
           </form>
         </div>
       </div>
@@ -38,9 +38,9 @@
   {% endif %}
 
   {% if messages %}
-    <div class="shell message-stack" aria-live="polite">
+    <div class="shell flash-stack">
       {% for message in messages %}
-        <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+        <p class="flash flash-{{ message.tags|default:'info' }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}"><span>{{ message }}</span></p>
       {% endfor %}
     </div>
   {% endif %}
@@ -52,8 +52,8 @@
   {% if user.is_authenticated %}
     <footer class="site-footer">
       <div class="shell footer-shell">
-        <span>UCS503P Final project</span>
-        <span>TIET Patiala</span>
+        <span>DeadlineDesk · UCS503P final project · TIET Patiala</span>
+        <span>All times are India Standard Time</span>
       </div>
     </footer>
   {% endif %}

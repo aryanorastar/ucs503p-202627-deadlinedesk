@@ -78,4 +78,6 @@ The interface was revised and the public demo moved hosts. No model, URL, permis
 | Hosting | The public demo is a container on Railway built from the repository Dockerfile, with a volume for SQLite and media. The first image build failed because the favicon was a symlink outside `code/`; it is now a real file. |
 | Hosted address | Returned the sign-in page, static assets and the 404 page over HTTPS, redirected `/dashboard/` to sign-in and rejected an incorrect password with the form error. The role workflows on the hosted address were exercised by hand by a team member, not by the scripted walkthrough. |
 
-Not verified on 30 November: Safari and Firefox, real phones, frame rate on the lab machine, and a re-export of the deployment diagram, which still shows the 25 November tunnel topology.
+The deployment diagram was redrawn for the hosted topology and re-exported with draw.io Desktop on 30 November.
+
+Not verified on 30 November: Safari and Firefox, real phones and frame rate on the lab machine.

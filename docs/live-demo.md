@@ -2,9 +2,11 @@
 
 Evaluation: **1 December 2026, 8:00 AM, Lab 105**.
 
-[Open the temporary DeadlineDesk application](https://ciao-charity-create-distant.trycloudflare.com/)
+[Open the DeadlineDesk application](https://web-production-630c787f.up.railway.app/)
 
-This URL exposes a Gunicorn/Django process through a temporary HTTPS tunnel. It uses an isolated synthetic database and media directory. The application host and tunnel must remain running. Restarting the tunnel creates a new URL, which must be updated here before sharing. There is no uptime guarantee through evaluation day.
+Since 30 November 2026 this URL is a container built from the repository Dockerfile and hosted on Railway. It runs Gunicorn/Django with debug disabled and keeps an isolated synthetic SQLite database and media directory on an attached volume. It rebuilds when `code/`, `Dockerfile` or `requirements.txt` change on `master`, and the demo accounts are reseeded at each start. It is a demonstration host with no uptime guarantee through evaluation day.
+
+On 30 November the hosted URL returned the sign-in page, static assets and the 404 page over HTTPS, redirected `/dashboard/` to sign-in, and rejected an incorrect password with the form error. The role workflows were exercised that day on a local Gunicorn instance of the same commit, not on the hosted URL. The temporary tunnel described below is the fallback and was the setup verified on 25 November.
 
 The [GitHub Pages site](https://aryanorastar.github.io/ucs503p-202627-deadlinedesk/) contains documentation and artifacts. It does not run Python; use the application link above for sign-in and workflows. See [final verification](final-verification.md) for the checks actually completed.
 
@@ -53,4 +55,4 @@ Open the HTTPS URL printed by the tunnel, check sign-in from another browser/dev
 
 The repository Dockerfile supports a permanent host. Configure a strong `DEADLINEDESK_SECRET_KEY`, explicit `DEADLINEDESK_ALLOWED_HOSTS`, the HTTPS origin in `DEADLINEDESK_CSRF_ORIGINS`, and secure cookies for an HTTPS deployment. Mount durable storage at `/data` for SQLite and private media, and configure trusted-proxy behavior only behind the intended reverse proxy. The image applies migrations and runs Gunicorn. Create demo accounts explicitly with `python code/manage.py seed_demo` only on a synthetic demonstration deployment.
 
-The temporary tunnel is the preparation demo. A Dockerfile alone is not evidence of a permanent deployed service.
+The hosted URL at the top of this page uses this Dockerfile with a volume mounted at `/data`. Its start command also runs `seed_demo`, because it is a synthetic demonstration deployment.

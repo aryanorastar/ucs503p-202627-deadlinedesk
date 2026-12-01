@@ -1638,64 +1638,83 @@
 
 
 <h1 id="final-project-presentation">Final project presentation</h1>
-<p><a href="DeadlineDesk_Final_Presentation.pdf">View the PDF</a> · <a href="DeadlineDesk_Final_Presentation.pptx">Editable PowerPoint</a> · <a href="https://github.com/aryanorastar/ucs503p-202627-deadlinedesk/blob/master/scripts/build_final_presentation.mjs">Deck source</a></p>
-<p>Evaluation: <strong>1 December 2026, 8:00 AM, Lab 105</strong>. The presentation follows the required order: Introduction, Background, Problem Statement, Your Solution, Results.</p>
+<p><a href="DeadlineDesk_Final_Presentation.pdf">View the PDF</a> · <a href="DeadlineDesk_Final_Presentation.pptx">PowerPoint</a> · <a href="https://github.com/aryanorastar/ucs503p-202627-deadlinedesk/blob/master/scripts/deck/deck.html">Deck source</a></p>
+<p>Evaluation: <strong>1 December 2026, 8:00 AM, Lab 105</strong>. The presentation follows the required order: Introduction, Background, Problem Statement, Your Solution, Results. The rail at the foot of each slide shows the current section.</p>
 <p>The 18 slides cover the implemented application, its interface, eight UML types, schedule, 36 passing automated cases and the demonstration setup. The public application is hosted as a container on Railway; see the <a href="../../live-demo/">current live demo instructions</a> for the address and the local fallback.</p>
+<p>The deck uses the application's own typefaces, colours, ledger rows and stamps. It is written as one HTML page and rendered by <code>scripts/build_final_presentation.mjs</code>, so the PowerPoint holds one picture per slide: change the HTML and rebuild to edit a slide. Slides 7, 15 and 16 redraw the component diagram, the deployment diagram and the Gantt chart in the deck's style; the draw.io files remain their source.</p>
 <h2 id="slide-previews">Slide previews</h2>
 <h3 id="1-deadlinedesk">1. DeadlineDesk</h3>
 <p>Introduction</p>
 <p><img alt="Slide 1: DeadlineDesk" src="slides/slide-01.png" /></p>
+<p>Sources: README.md, project-report-final/main.tex. The cover repeats the application's sign-in page: the wordmark and the date stamp that code/static/js/stamp.js draws with WebGL. Introduce the campus deadline problem and both implemented workflows. Evaluation is 1 December 2026, 8:00 AM, Lab 105.</p>
 <h3 id="2-two-workflows-one-account">2. Two workflows, one account</h3>
 <p>Introduction</p>
 <p><img alt="Slide 2: Two workflows, one account" src="slides/slide-02.png" /></p>
+<p>Sources: code/core/views.py, models.py; README.md. The sample rows are the seeded demo records. Reminder means a persisted log row. It does not mean an email was delivered.</p>
 <h3 id="3-campus-deadline-work">3. Campus deadline work</h3>
 <p>Background</p>
 <p><img alt="Slide 3: Campus deadline work" src="slides/slide-03.png" /></p>
+<p>Source: project-proposal/main.tex. These are the project motivation and intended user responsibilities, not measured campus-wide survey results.</p>
 <h3 id="4-implementation-stack">4. Implementation stack</h3>
 <p>Background</p>
 <p><img alt="Slide 4: Implementation stack" src="slides/slide-04.png" /></p>
+<p>Sources: requirements.txt, code/deadlinedesk/settings.py, code/core/templates, code/static, Dockerfile. Python is the language; Django is the web framework. It is one server-rendered application: no separate frontend app and no API. The ORM hides SQLite, so moving to PostgreSQL is a settings change.</p>
 <h3 id="5-deadline-decisions-need-enforceable-rules">5. Deadline decisions need enforceable rules</h3>
 <p>Problem Statement</p>
 <p><img alt="Slide 5: Deadline decisions need enforceable rules" src="slides/slide-05.png" /></p>
+<p>Sources: docs/srs.md; final requirements in project-report-final/main.tex. Explain that a list of deadlines alone cannot answer acceptance or readiness questions. The three stamps are the application's own status marks.</p>
 <h3 id="6-roles-and-access-boundaries">6. Roles and access boundaries</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 6: Roles and access boundaries" src="slides/slide-06.png" /></p>
+<p>Sources: code/core/decorators.py (role_required); code/core/views.py, including _check_submission_access. Only the submitting student and the assignment owner can open a submission. Final changes restrict TA ownership and current-user audit feeds.</p>
 <h3 id="7-application-architecture">7. Application architecture</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 7: Application architecture" src="slides/slide-07.png" /></p>
+<p>Source: docs/uml/06-component/diagram.drawio, redrawn here in the deck's style with the same seven components and the same six connectors. The draw.io file stays the editable source. No external email or plagiarism service is implemented.</p>
 <h3 id="8-placement-readiness">8. Placement readiness</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 8: Placement readiness" src="slides/slide-08.png" /></p>
+<p>Sources: code/core/views.py round_publish, round_detail, checklist_toggle; models.py effective_status. The checklist items shown are the seeded demo items. A checklist toggle is reversible and is not retry idempotency.</p>
 <h3 id="9-academic-submission-and-grading">9. Academic submission and grading</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 9: Academic submission and grading" src="slides/slide-09.png" /></p>
+<p>Sources: code/core/views.py assignment_submit, submission_review, submission_grade; forms.py. Allowed extensions are pdf, txt, md, docx, zip, py, java, cpp and js, with a 5 MiB ceiling. Rejected uploads create no Submission row; accepted files receive an explicit late status and a similarity stub score.</p>
 <h3 id="10-sign-in-and-student-dashboard">10. Sign-in and student dashboard</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 10: Sign-in and student dashboard" src="slides/slide-10.png" /></p>
+<p>Sources: docs/ui/sign-in.png and docs/ui/student-dashboard.png, captured on 30 November 2026 from the running application with synthetic data. code/static/js/stamp.js draws the stamp with WebGL from a lathe mesh and a small shader, with no 3D library. The countdown applies the server time carried by the page to the device clock. No model, URL, permission or form field changed in the interface update.</p>
 <h3 id="11-statuses-stamped-on-the-page">11. Statuses stamped on the page</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 11: Statuses stamped on the page" src="slides/slide-11.png" /></p>
+<p>Sources: docs/ui/round-ready.png and docs/ui/submission-received.png, captured on 30 November 2026 with synthetic data. The stamp animation plays once, when a status has just become true; on a later visit the status is simply shown. Pages work without JavaScript, without WebGL and with reduced motion.</p>
 <h3 id="12-late-policy-decisions">12. Late-policy decisions</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 12: Late-policy decisions" src="slides/slide-12.png" /></p>
+<p>Source: code/core/services.py evaluate_lateness; code/core/tests/test_late_policy.py. Exact due time is accepted (submitted_at &lt;= due_at). The grace boundary is inclusive and carries no penalty. Unknown late policy raises ValueError for a late timestamp.</p>
 <h3 id="13-data-relationships-and-state">13. Data relationships and state</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 13: Data relationships and state" src="slides/slide-13.png" /></p>
+<p>Sources: code/core/models.py and docs/uml/05-state-machine/diagram.drawio. Unique constraints: one ChecklistCompletion per item and student, one Submission per assignment and student. Grade is one-to-one with Submission. A graded record remains graded when start-review is pressed again; the owner can revise a grade.</p>
 <h3 id="14-eight-uml-views">14. Eight UML views</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 14: Eight UML views" src="slides/slide-14.png" /></p>
+<p>Source: docs/uml/README.md. Eight distinct UML types appear in separate docs folders, each with its editable draw.io source. DFDs, ER diagrams and the Gantt chart are supporting material outside this count.</p>
 <h3 id="15-demonstration-deployment">15. Demonstration deployment</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 15: Demonstration deployment" src="slides/slide-15.png" /></p>
+<p>Source: docs/uml/07-deployment/diagram.drawio, redrawn here in the deck's style with the same five nodes and four connectors; scripts/run_demo.py; Dockerfile. Since 30 November the repository Dockerfile runs as a container on Railway with a persistent /data volume for SQLite and uploads. Until then a temporary HTTPS tunnel reached a local Gunicorn process; its address did not survive the host sleeping, and local Gunicorn remains the fallback. GitHub Pages serves documentation separately.</p>
 <h3 id="16-project-schedule">16. Project schedule</h3>
 <p>Your Solution</p>
 <p><img alt="Slide 16: Project schedule" src="slides/slide-16.png" /></p>
+<p>Source: docs/gantt-chart/gantt-chart.drawio, redrawn here in the deck's style with the same six dated milestones. The original W3-4 proposal phase is reconstructed. W4-7 journals and dated October and November revisions supply the evidence. December 1 is the scheduled evaluation milestone.</p>
 <h3 id="17-36-automated-cases-pass">17. 36 automated cases pass</h3>
 <p>Results</p>
 <p><img alt="Slide 17: 36 automated cases pass" src="slides/slide-17.png" /></p>
+<p>Sources: docs/test-cases/results.json, code/core/tests/test_late_policy.py, code/core/tests/test_workflows.py, docs/final-verification.md. The suite passed locally and in GitHub Actions on each merged commit. It includes repeatable demo seeding without duplicate reminders. Passing cases verify the stated assertions. They do not establish complete security, load or concurrency coverage.</p>
 <h3 id="18-live-workflows-verified">18. Live workflows verified</h3>
 <p>Results</p>
 <p><img alt="Slide 18: Live workflows verified" src="slides/slide-18.png" /></p>
+<p>Sources: docs/final-verification.md, scripts/run_demo.py, seed_demo.py and docs/live-demo.md. Public HTTPS browser checks on 25 November verified invalid-login feedback; Student checklist readiness and a real .py file upload; owner TA review, invalid 101/100 grade rejection and published 92/100 plus feedback; the Student sees the persisted grade after signing in again. Placement Admin created a company and draft round, saw required-item publication rejection, then published after adding the item and saw Open plus the T-24h reminder. Placement Admin submission access returned 403. On 30 November a scripted walkthrough of all three roles passed 56 checks on a local server after the interface update; the hosted address was exercised by hand. Accounts are synthetic fixtures.</p>
 
 
 
@@ -1716,7 +1735,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 30, 2026 16:44:17 UTC">November 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 03:03:21 UTC">December 1, 2026</span>
   </span>
 
     

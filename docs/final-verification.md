@@ -81,3 +81,15 @@ The interface was revised and the public demo moved hosts. No model, URL, permis
 The deployment diagram was redrawn for the hosted topology and re-exported with draw.io Desktop on 30 November.
 
 Not verified on 30 November: Safari and Firefox, real phones and frame rate on the lab machine.
+
+## 1 December 2026 update
+
+The final presentation was redesigned. Its 18 slides, their order and what they claim are unchanged.
+
+| Item | Observed on 1 December |
+|---|---|
+| Presentation | Written as one HTML page, `scripts/deck/deck.html`, in the application's typefaces, colours, ledger rows and stamps, and rendered with Chromium by `scripts/build_final_presentation.mjs`. The PowerPoint holds one picture per slide, with the slide text as the picture description. The PDF has 18 pages with its fonts embedded. The build stops if any slide content overflows its slide. |
+| Redrawn figures | Slides 7, 15 and 16 redraw the component diagram, the deployment diagram and the Gantt chart with the same nodes, connectors and dates. The draw.io files are unchanged. |
+| Checked | Every slide was viewed after rendering. The PowerPoint was reopened with python-pptx and converted with LibreOffice: 18 slides at 16:9. |
+
+Not verified on 1 December: the PowerPoint opened in PowerPoint or Keynote on the lab machine. The PDF is the fallback.

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DeadlineDesk Final Project Presentation</title>
+<!-- Source of the final evaluation deck. Each <section class="slide"> is one 1280 x 720 slide.
+     scripts/build_final_presentation.mjs renders this page to the PDF, the PowerPoint and the previews.
+     The look follows the application: same tokens, fonts, ledger rows, stamps and split-flap digits. -->
+<style>
+@font-face { font-family: "Hanken Grotesk"; src: url("../../code/static/fonts/HankenGrotesk-latin.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../../code/static/fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; }
+:root { --paper: #f1f1f4; --slip: #fff; --pocket: #e5e5ea; --ink: #15161c; --ink-soft: #4a4c59; --rule: #dbdbe2; --rule-strong: #b1b2be; --stamp: #4336a6; --ok: #1d6a43; --soon: #855400; --late: #b0261d; --sans: "Hanken Grotesk", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #6b6c76; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; padding: 50px 72px 0; background: var(--paper); break-after: page; }
+.slide:last-of-type { break-after: auto; }
+h1 { font-size: 46px; font-weight: 750; line-height: 1.04; letter-spacing: -.032em; }
+h2 { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.lede { max-width: 940px; margin-top: 12px; color: var(--ink-soft); font-size: 20px; line-height: 1.4; }
+.body { margin-top: 28px; }
+.mono { font-family: var(--mono); }
+.cap { color: var(--ink-soft); font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.slip { border: 1px solid var(--rule); border-radius: 12px; background: var(--slip); }
+.note { color: var(--ink-soft); font-size: 15.5px; line-height: 1.45; }
+.note b { color: var(--ink); font-weight: 650; }
+
+/* Footer rail: the five required sections, drawn like the app's submission progress. */
+.rail { position: absolute; left: 72px; right: 72px; bottom: 24px; display: grid; grid-template-columns: 158px 1fr 70px; column-gap: 30px; align-items: start; }
+.rail .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.rail .brand img { width: 20px; height: 20px; }
+.rail .page { padding-top: 3px; color: var(--ink-soft); font-family: var(--mono); font-size: 13px; text-align: right; }
+.steps { display: flex; gap: 4px; list-style: none; color: var(--ink-soft); font-size: 12.5px; }
+.steps li { flex: 1; padding-top: 6px; border-top: 3px solid var(--rule); }
+.steps .is-done { border-top-color: var(--stamp); color: var(--ink); }
+.steps [aria-current] { font-weight: 700; }
+
+/* Stamps and ticks, as in the application. */
+.stamp { display: inline-flex; align-items: center; padding: 4px 9px; border: 1.5px solid currentColor; border-radius: 4px; color: var(--ink-soft); font-size: 13px; font-weight: 700; letter-spacing: .07em; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
+.ok { color: var(--ok); } .soon { color: var(--soon); } .late { color: var(--late); } .ind { color: var(--stamp); }
+.stamp-lg { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 15px; border: 2px solid currentColor; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--under, #fff), inset 0 0 0 3px currentColor; font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transform: rotate(-2deg); }
+.stamp-lg small { font-family: var(--mono); font-size: 13.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.tick { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ok); }
+.tick::after { content: ""; width: 10px; height: 6px; margin-top: -2px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.tick.off { border: 1.5px solid var(--rule-strong); background: #fff; }
+.tick.off::after { display: none; }
+.tag { display: inline-block; padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 6px; font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+
+/* Ledger rows. */
+.rows > * + * { border-top: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: var(--k, 150px) minmax(0, 1fr) auto; column-gap: 22px; align-items: center; min-height: var(--h, 74px); padding: 0 24px; }
+.key { display: grid; align-content: center; align-self: stretch; padding-right: 14px; border-right: 1px solid var(--rule); color: var(--ink-soft); font-family: var(--mono); font-size: 14px; text-transform: uppercase; }
+.row strong { font-size: 21px; font-weight: 650; letter-spacing: -.012em; }
+.row p { color: var(--ink-soft); font-size: 17px; line-height: 1.38; }
+.row .who { margin-left: 10px; color: var(--stamp); font-family: var(--mono); font-size: 13px; }
+
+/* 1 Cover: the sign-in page, with the team at the desk. */
+.cover { padding: 0; background: radial-gradient(130% 95% at 50% -5%, #fdfdfe 0%, #f3f3f6 42%, #e3e3e9 100%); }
+.cover-top { position: absolute; top: 28px; right: 40px; left: 40px; display: flex; align-items: flex-start; justify-content: space-between; color: var(--ink-soft); font-size: 13.5px; }
+.cover-top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.cover-top .brand img { width: 28px; height: 28px; }
+.cover-top .brand b { display: block; font-size: 15px; font-weight: 700; }
+.cover-top .brand span { color: var(--ink-soft); font-size: 13px; }
+.word { position: absolute; top: 44%; right: 0; left: 0; font-size: 197px; font-weight: 700; line-height: .8; letter-spacing: -.04em; text-align: center; white-space: nowrap; transform: translateY(-50%); }
+.stamp3d { position: absolute; top: 0; left: 337.5px; width: 605px; height: 589px; }
+.dock { position: absolute; top: 546px; left: 50%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 760px; padding: 10px 12px 12px; border-radius: 22px; background: #fff; box-shadow: 0 18px 50px -18px rgba(21, 22, 28, .3), 0 0 0 1px rgba(21, 22, 28, .04); transform: translateX(-50%); }
+.dock label { display: block; padding: 2px 10px 5px; color: var(--ink-soft); font-family: var(--mono); font-size: 12px; }
+.dock b { display: flex; align-items: center; height: 46px; padding: 0 14px; border-radius: 12px; background: #eeeef1; font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+.cover .hint { position: absolute; top: 654px; right: 0; left: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; text-align: center; }
+.corner { position: absolute; bottom: 26px; font-size: 13.5px; line-height: 1.35; }
+.corner.l { left: 40px; } .corner.r { right: 40px; text-align: right; }
+.corner dt { margin-top: 9px; color: var(--ink-soft); } .corner dd { font-weight: 650; }
+
+/* 2 Two workflows */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.flow { padding: 34px 34px 32px; }
+.flow-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.flow-head span { color: var(--stamp); font-family: var(--mono); font-size: 13px; }
+.flow > p { min-height: 96px; margin-top: 12px; color: var(--ink-soft); font-size: 21px; line-height: 1.42; }
+.mini { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; margin-top: 22px; padding: 18px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fafafb; }
+.due { display: grid; align-content: center; align-self: stretch; padding-right: 12px; border-right: 1px solid var(--rule); font-family: var(--mono); line-height: 1.3; }
+.due b { font-size: 15px; font-weight: 400; text-transform: uppercase; white-space: nowrap; }
+.due span { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.item strong { display: block; font-size: 17.5px; font-weight: 650; line-height: 1.25; }
+.item span { color: var(--ink-soft); font-size: 13.5px; }
+.state { display: grid; justify-items: end; gap: 5px; color: var(--ink-soft); font-size: 13px; }
+.base { display: grid; grid-template-columns: 250px repeat(4, 1fr); align-items: center; margin-top: 22px; padding: 30px 34px; border-radius: 12px; background: var(--pocket); }
+.base b { font-size: 22px; font-weight: 700; letter-spacing: -.012em; }
+.base span { display: flex; align-items: center; gap: 10px; font-size: 18.5px; font-weight: 600; }
+
+/* 3 and 6 Three columns */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.role { display: flex; flex-direction: column; padding: 26px 26px 24px; border-top: 4px solid var(--ink); border-radius: 4px 4px 12px 12px; }
+.role .sub { margin-top: 4px; color: var(--ink-soft); font-family: var(--mono); font-size: 13px; }
+.lines { margin-top: 16px; list-style: none; }
+.lines li { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); font-size: 19px; line-height: 1.35; }
+.lines li i { padding-top: 4px; color: var(--ink-soft); font-family: var(--mono); font-size: 13px; font-style: normal; }
+.lines li .tick { margin-top: 2px; }
+.big .lines li { padding: 18px 0; font-size: 20.5px; }
+.big .blocked { padding: 16px 16px; font-size: 17.5px; }
+.blocked { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 13px 14px; border: 1px dashed var(--late); border-radius: 10px; background: #fbf1f0; font-size: 16.5px; line-height: 1.3; }
+
+/* 4 Stack */
+.stack { display: grid; gap: 10px; }
+.layer { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; column-gap: 26px; align-items: center; min-height: 92px; padding: 0 28px; }
+.layer p { color: var(--ink-soft); font-size: 18.5px; line-height: 1.4; }
+.layer .tags { display: flex; gap: 8px; }
+
+/* 5 Problem */
+.split { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 48px; align-items: start; }
+.claim { font-size: 39px; font-weight: 700; line-height: 1.14; letter-spacing: -.028em; }
+.claim em { color: var(--stamp); font-style: normal; }
+
+/* 7 and 15 Native diagrams */
+.diagram { position: relative; }
+.diagram svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.diagram svg text { fill: var(--ink-soft); font-family: var(--mono); font-size: 12.5px; }
+.node { position: absolute; display: grid; align-content: center; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; }
+.node strong { font-size: 19px; font-weight: 700; letter-spacing: -.012em; line-height: 1.2; }
+.node span { margin-top: 3px; color: var(--ink-soft); font-size: 15px; line-height: 1.3; }
+.node.hub { background: var(--ink); color: #fff; }
+.node.hub span { color: #c9cad6; }
+.aside { position: absolute; display: grid; align-content: center; }
+
+/* 8 and 9 Steps beside a panel */
+.sidecar { display: grid; grid-template-columns: minmax(0, 1fr) 404px; column-gap: 24px; align-items: stretch; }
+.checkcard { padding: 16px 20px 14px; }
+.checkcard header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 15px; font-weight: 650; }
+.pips { display: flex; gap: 4px; width: 120px; }
+.pips i { flex: 1; height: 6px; border-radius: 3px; background: var(--rule); } .pips .on { background: var(--ok); }
+.checkcard li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 16.5px; list-style: none; }
+.checkcard li.todo { color: var(--ink-soft); }
+.verdict { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 14.5px; color: var(--ink-soft); }
+
+/* 10 and 11 Screens */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.shot img { display: block; width: 100%; border: 1px solid var(--rule-strong); border-radius: 10px; box-shadow: 0 20px 40px -24px rgba(21, 22, 28, .4); }
+.shot figcaption { margin-top: 20px; }
+.shot strong { font-size: 22px; font-weight: 700; letter-spacing: -.012em; }
+.shot p { margin-top: 4px; color: var(--ink-soft); font-size: 18px; line-height: 1.4; }
+
+/* 12 Late policy timeline */
+.tl { --name: 176px; --pad: 30px; position: relative; padding: 22px var(--pad) 26px; }
+.tl-head, .lane { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; }
+.tl-head { height: 46px; }
+.tl-track { position: relative; display: flex; height: 100%; }
+.flag { position: absolute; top: 4px; padding: 5px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; transform: translateX(-50%); white-space: nowrap; }
+.flag.soft { border: 1.5px dashed var(--soon); background: #fff; color: var(--soon); }
+.lane { height: 70px; margin-top: 12px; }
+.lane b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.012em; }
+.lane-name span { color: var(--ink-soft); font-family: var(--mono); font-size: 12.5px; }
+.seg { display: flex; align-items: center; height: 100%; padding: 0 16px; border: solid #fff; border-width: 0 2px; border-radius: 10px; background: color-mix(in srgb, currentColor 11%, #fff); background-clip: padding-box; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 16px; font-weight: 650; line-height: 1.25; }
+.due-line { position: absolute; top: 62px; bottom: 22px; left: calc(var(--pad) + var(--name) + (100% - 2 * var(--pad) - var(--name)) * .42); width: 2px; margin-left: -1px; background: var(--ink); }
+.grace-line { position: absolute; bottom: 22px; left: calc(var(--pad) + var(--name) + (100% - 2 * var(--pad) - var(--name)) * .66); height: 82px; border-left: 2px dashed var(--soon); margin-left: -1px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 18px; }
+
+/* 13 Data and state */
+.data { display: grid; grid-template-columns: minmax(0, 1fr) 372px; column-gap: 22px; }
+.model { padding: 28px 28px 30px; }
+.chain { display: flex; align-items: center; margin-top: 38px; }
+.ent { flex: none; padding: 9px 9px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; font-family: var(--mono); font-size: 13.5px; }
+.rel { position: relative; flex: 1; min-width: 34px; height: 1.5px; background: var(--ink); }
+.rel::after { content: attr(data-l); position: absolute; top: -19px; left: 50%; color: var(--ink-soft); font-family: var(--mono); font-size: 12px; font-style: normal; transform: translateX(-50%); white-space: nowrap; }
+.model p { margin-top: 18px; color: var(--ink-soft); font-size: 18px; line-height: 1.42; }
+.model hr { margin: 28px 0 0; border: 0; border-top: 1px solid var(--rule); }
+.life { position: relative; padding: 28px 28px; }
+.life ol { margin-top: 26px; list-style: none; }
+.life li { position: relative; padding-bottom: 62px; }
+.life li:last-child { padding-bottom: 0; }
+.life li + li::before { content: ""; position: absolute; top: -52px; left: 22px; height: 42px; border-left: 1.5px solid var(--ink); }
+.life li em { position: absolute; top: -42px; left: 38px; color: var(--ink-soft); font-size: 15.5px; font-style: normal; }
+.life .stamp { font-size: 15.5px; padding: 7px 12px; }
+.life svg { position: absolute; top: 90px; right: 26px; width: 150px; height: 190px; overflow: visible; }
+
+/* 14 UML grid */
+.uml { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.uml figure { padding: 12px 14px 12px; }
+.uml img { display: block; width: 100%; height: 146px; object-fit: contain; }
+.uml figcaption { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); }
+.uml strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.uml span { color: var(--ink-soft); font-size: 14px; }
+
+/* 16 Schedule */
+.gantt { position: relative; padding: 16px 28px 18px; }
+.g-row { display: grid; grid-template-columns: 388px minmax(0, 1fr); align-items: center; height: 50px; }
+.g-row + .g-row { border-top: 1px solid var(--rule); }
+.g-row.head { height: 34px; border: 0; }
+.g-name { display: flex; align-items: baseline; gap: 16px; font-size: 18px; font-weight: 600; }
+.g-name .mono { width: 62px; color: var(--ink-soft); font-size: 14px; font-weight: 400; text-transform: uppercase; }
+.g-lane { position: relative; height: 100%; }
+.g-lane b { position: absolute; top: 9px; color: var(--ink-soft); font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.g-lane i { position: absolute; top: 50%; width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; background: var(--ink); transform: rotate(45deg); }
+.g-lane i.open { border: 2.5px solid var(--stamp); background: #fff; }
+.g-grid { position: absolute; top: 50px; right: 28px; bottom: 18px; left: 416px; pointer-events: none; }
+.g-grid u { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
+
+/* 17 Results */
+.result { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 36px; align-items: start; }
+.flaps { position: relative; display: flex; gap: 10px; }
+.flap { position: relative; display: grid; place-items: center; width: 172px; height: 236px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 198px; font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+.flap::after { content: ""; position: absolute; top: 50%; right: 0; left: 0; height: 2px; background: rgba(241, 241, 244, .3); }
+.flaps .stamp-lg { position: absolute; right: 6px; bottom: -40px; font-size: 20px; padding: 12px 18px; --under: var(--paper); background: var(--paper); transform: rotate(-5deg); }
+.callout-draft { margin-top: 16px; padding: 16px 22px; font-size: 16.5px; border: 1px dashed var(--rule-strong); border-radius: 12px; }
+
+/* 18 Demo */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 22px; align-items: stretch; }
+.try { display: flex; flex-direction: column; padding: 24px 26px; border-radius: 12px; background: var(--ink); color: #fff; }
+.try h2 { font-size: 26px; }
+.try .qr { display: flex; align-items: center; gap: 18px; margin-top: 16px; }
+.try .qr img { width: 140px; height: 140px; padding: 9px; border-radius: 10px; background: #fff; }
+.try .qr p { color: #c9cad6; font-size: 15px; line-height: 1.4; }
+.try .qr b { display: block; margin-top: 6px; color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 400; line-height: 1.45; word-break: break-all; }
+.try table { width: 100%; margin-top: auto; border-collapse: collapse; font-family: var(--mono); font-size: 16px; }
+.try td { padding: 10px 0; border-top: 1px solid #343642; }
+.try td:last-child { text-align: right; }
+.try caption { padding-bottom: 7px; color: #c9cad6; font-family: var(--sans); font-size: 13px; text-align: left; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide cover" data-s="1" data-title="DeadlineDesk" data-notes="Sources: README.md, project-report-final/main.tex. The cover repeats the application's sign-in page: the wordmark and the date stamp that code/static/js/stamp.js draws with WebGL. Introduce the campus deadline problem and both implemented workflows. Evaluation is 1 December 2026, 8:00 AM, Lab 105.">
+  <div class="cover-top">
+    <div class="brand"><img src="../../code/static/favicon.svg" alt=""><div><b>DeadlineDesk</b><span>One desk for every cutoff.</span></div></div>
+    <span>UCS503P Software Engineering, TIET Patiala</span>
+  </div>
+  <div class="word">DeadlineDesk</div>
+  <img class="stamp3d" src="stamp.png" alt="">
+  <div class="dock">
+    <div><label>1024030764</label><b>Aryan Gupta</b></div>
+    <div><label>1024030766</label><b>Aksh Goyal</b></div>
+    <div><label>1024030767</label><b>Naveen Bansal</b></div>
+  </div>
+  <p class="hint">Placement readiness and academic submissions.<br>Final Software Engineering project presentation.</p>
+  <dl class="corner l"><dt>Evaluation</dt><dd>1 December 2026, 8:00 AM</dd><dt>Room</dt><dd>Lab 105</dd></dl>
+  <dl class="corner r"><dt>Late policies</dt><dd>Reject, penalty, grace window</dd><dt>Verified by</dt><dd>36 automated tests</dd></dl>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-s="1" data-title="Two workflows, one account" data-notes="Sources: code/core/views.py, models.py; README.md. The sample rows are the seeded demo records. Reminder means a persisted log row. It does not mean an email was delivered.">
+  <h1>Two workflows, one account</h1>
+  <p class="lede">A student signs in once and sees both on one dashboard, ordered by deadline.</p>
+  <div class="body">
+    <div class="two">
+      <div class="slip flow">
+        <div class="flow-head"><h2>Placement Track</h2><span>Placement Admin, Student</span></div>
+        <p>Publish a company round and its required checklist. Students see whether they are ready to apply.</p>
+        <div class="mini">
+          <div class="due"><b>02 Dec</b><span>7:57 PM</span></div>
+          <div class="item"><strong>Software Engineering Technical Round</strong><span>Placement, Northstar Systems</span></div>
+          <div class="state"><span class="stamp ok">Ready to apply</span>3 of 3 required</div>
+        </div>
+      </div>
+      <div class="slip flow">
+        <div class="flow-head"><h2>Academic Dropbox</h2><span>TA / Faculty, Student</span></div>
+        <p>Publish an assignment, accept work under its late policy, then review and grade the submission.</p>
+        <div class="mini">
+          <div class="due"><b>01 Dec</b><span>7:57 PM</span></div>
+          <div class="item"><strong>Requirements Traceability Exercise</strong><span>Assignment, grace window</span></div>
+          <div class="state"><span class="stamp ok">Graded</span>92 / 100</div>
+        </div>
+      </div>
+    </div>
+    <div class="base">
+      <b>Underneath both</b>
+      <span><i class="tick"></i>Session sign-in</span>
+      <span><i class="tick"></i>Role checks</span>
+      <span><i class="tick"></i>One database</span>
+      <span><i class="tick"></i>Audit trail</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-s="2" data-title="Campus deadline work" data-notes="Source: project-proposal/main.tex. These are the project motivation and intended user responsibilities, not measured campus-wide survey results.">
+  <h1>Campus deadline work</h1>
+  <p class="lede">Three people handle every deadline, and each needs something different from it.</p>
+  <div class="body three">
+    <div class="slip role" style="min-height:330px">
+      <h2>Students</h2><p class="sub">meet the deadline</p>
+      <ul class="lines"><li><i>01</i>Track what is due, and when</li><li><i>02</i>Prepare placement documents</li><li><i>03</i>Check feedback on submitted work</li></ul>
+    </div>
+    <div class="slip role">
+      <h2>Teaching assistants</h2><p class="sub">set the rules</p>
+      <ul class="lines"><li><i>01</i>Set the late rule for each assignment</li><li><i>02</i>Keep one record from submission to grade</li></ul>
+    </div>
+    <div class="slip role">
+      <h2>Placement staff</h2><p class="sub">open the window</p>
+      <ul class="lines"><li><i>01</i>Publish application windows</li><li><i>02</i>Make the required documents explicit</li></ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:18px">From the project proposal. These are the intended responsibilities, not survey results.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-s="2" data-title="Implementation stack" data-notes="Sources: requirements.txt, code/deadlinedesk/settings.py, code/core/templates, code/static, Dockerfile. Python is the language; Django is the web framework. It is one server-rendered application: no separate frontend app and no API. The ORM hides SQLite, so moving to PostgreSQL is a settings change.">
+  <h1>Implementation stack</h1>
+  <p class="lede">One Django application renders every page on the server. No separate frontend app, no API.</p>
+  <div class="body stack">
+    <div class="slip layer"><h2>Frontend</h2><p>Django templates, one stylesheet and three small scripts. The sign-in stamp is WebGL written by hand.</p><div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">WebGL</span></div></div>
+    <div class="slip layer"><h2>Backend</h2><p>Python and Django handle sessions, validation, late policies and authorization.</p><div class="tags"><span class="tag">Python 3.12</span><span class="tag">Django 5.2.5</span></div></div>
+    <div class="slip layer"><h2>Storage</h2><p>SQLite holds the records. Uploaded files are private and served only through views that check the user.</p><div class="tags"><span class="tag">SQLite</span><span class="tag">Django ORM</span></div></div>
+    <div class="slip layer"><h2>Runtime</h2><p>Gunicorn serves the application and WhiteNoise serves the static files, in one container.</p><div class="tags"><span class="tag">Gunicorn 23.0</span><span class="tag">WhiteNoise 6.11</span></div></div>
+  </div>
+  <p class="note" style="margin-top:16px"><b>Checks:</b> pytest 8.4.1 runs the 36 cases in GitHub Actions. <b>Docs:</b> MkDocs builds the project site on GitHub Pages.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-s="3" data-title="Deadline decisions need enforceable rules" data-notes="Sources: docs/srs.md; final requirements in project-report-final/main.tex. Explain that a list of deadlines alone cannot answer acceptance or readiness questions. The three stamps are the application's own status marks.">
+  <h1>Deadline decisions need enforceable rules</h1>
+  <div class="body split" style="margin-top:48px">
+    <div>
+      <p class="claim">A student needs to know <em>what is due</em>, <em>what is missing</em> and <em>what happened</em> after submitting.</p>
+      <p class="lede" style="margin-top:22px">A list of dates cannot answer any of the three. The rules have to run on the server.</p>
+    </div>
+    <div class="slip rows" style="--k:132px;--h:152px">
+      <div class="row"><div class="key">Readiness</div><p style="font-size:19px;color:var(--ink)">Every mandatory placement item must be complete before the page says ready.</p><span class="stamp ok">Ready to apply</span></div>
+      <div class="row"><div class="key">Acceptance</div><p style="font-size:19px;color:var(--ink)">Server time and the assignment's published late policy decide, not the student's clock.</p><span class="stamp soon">Accepted late</span></div>
+      <div class="row"><div class="key">Privacy</div><p style="font-size:19px;color:var(--ink)">Academic files and review actions stay with the submitting student and the assignment owner.</p><span class="stamp late">403 Forbidden</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-s="4" data-title="Roles and access boundaries" data-notes="Sources: code/core/decorators.py (role_required); code/core/views.py, including _check_submission_access. Only the submitting student and the assignment owner can open a submission. Final changes restrict TA ownership and current-user audit feeds.">
+  <h1>Roles and access boundaries</h1>
+  <p class="lede">Checked twice: a role guard on the view, then an ownership check on the record.</p>
+  <div class="body three">
+    <div class="slip role big" style="min-height:440px">
+      <h2>Student</h2><p class="sub">role = student</p>
+      <ul class="lines"><li><i class="tick"></i>Tick items on open placement rounds</li><li><i class="tick"></i>Upload once per assignment</li><li><i class="tick"></i>See own grade and feedback</li></ul>
+      <div class="blocked"><span class="stamp late">403</span>Staff pages and other students' submissions</div>
+    </div>
+    <div class="slip role big">
+      <h2>TA / Faculty</h2><p class="sub">role = ta</p>
+      <ul class="lines"><li><i class="tick"></i>Publish own assignments</li><li><i class="tick"></i>See own submission roster</li><li><i class="tick"></i>Review and grade</li></ul>
+      <div class="blocked"><span class="stamp late">403</span>Reviewing or grading another TA's assignment</div>
+    </div>
+    <div class="slip role big">
+      <h2>Placement Admin</h2><p class="sub">role = placement_admin</p>
+      <ul class="lines"><li><i class="tick"></i>Create companies and rounds</li><li><i class="tick"></i>Add required checklist items</li><li><i class="tick"></i>Publish rounds, with a logged reminder</li></ul>
+      <div class="blocked"><span class="stamp late">403</span>Any academic submission or file</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-s="4" data-title="Application architecture" data-notes="Source: docs/uml/06-component/diagram.drawio, redrawn here in the deck's style with the same seven components and the same six connectors. The draw.io file stays the editable source. No external email or plagiarism service is implemented.">
+  <h1>Application architecture</h1>
+  <p class="lede">Seven components in one Django application. Every request passes the protected views.</p>
+  <div class="body diagram" style="height:400px">
+    <svg viewBox="0 0 1136 400" aria-hidden="true">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15161c"/></marker></defs>
+      <g stroke="#15161c" stroke-width="1.5" fill="none" marker-end="url(#a)">
+        <path d="M296 52H418"/><path d="M568 104V146"/><path d="M716 348H838"/>
+        <g stroke-dasharray="5 4"><path d="M420 200H298"/><path d="M716 200H838"/><path d="M568 252V294"/></g>
+      </g>
+      <text x="358" y="42" text-anchor="middle">HTTP, session</text>
+      <text x="580" y="130">authenticated request</text>
+      <text x="358" y="190" text-anchor="middle">validate</text>
+      <text x="778" y="190" text-anchor="middle">policy calls</text>
+      <text x="580" y="278">read and write</text>
+      <text x="778" y="338" text-anchor="middle">persist</text>
+    </svg>
+    <div class="node" style="left:0;top:0;width:296px;height:104px"><strong>Browser</strong><span>HTML forms and CSS</span></div>
+    <div class="node" style="left:420px;top:0;width:296px;height:104px"><strong>Django authentication</strong><span>Sessions and CSRF</span></div>
+    <div class="node" style="left:0;top:148px;width:296px;height:104px"><strong>Model forms</strong><span>Upload and grade validation</span></div>
+    <div class="node hub" style="left:420px;top:148px;width:296px;height:104px"><strong>URLs and protected views</strong><span>Ownership and role guards</span></div>
+    <div class="node" style="left:840px;top:148px;width:296px;height:104px"><strong>Application services</strong><span>Late policy and token overlap</span></div>
+    <div class="node" style="left:420px;top:296px;width:296px;height:104px"><strong>Django models and ORM</strong><span>Constraints and transactions</span></div>
+    <div class="node" style="left:840px;top:296px;width:296px;height:104px"><strong>SQLite and private files</strong><span>Audit and reminder records</span></div>
+    <div class="aside note" style="left:840px;top:0;width:296px;height:104px"><span><b>Not in the system:</b> no email service and no plagiarism service. Reminders are stored rows.</span></div>
+    <div class="aside note" style="left:0;top:296px;width:296px;height:104px"><span><b>Solid line:</b> request or data path.<br><b>Dashed line:</b> a call made by the views.</span></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-s="4" data-title="Placement readiness" data-notes="Sources: code/core/views.py round_publish, round_detail, checklist_toggle; models.py effective_status. The checklist items shown are the seeded demo items. A checklist toggle is reversible and is not retry idempotency.">
+  <h1>Placement readiness</h1>
+  <p class="lede">Ready is a decision the server makes from the checklist, not a box the student ticks.</p>
+  <div class="body sidecar">
+    <div class="slip rows" style="--k:46px;--h:98px">
+      <div class="row"><div class="key">01</div><div><strong>Prepare</strong><span class="who">Placement Admin</span><p>Create a company, then draft a round with opening and closing times.</p></div></div>
+      <div class="row"><div class="key">02</div><div><strong>Publish</strong><span class="who">Placement Admin</span><p>Needs at least one required item. Publishing logs a reminder for 24 hours before closing.</p></div></div>
+      <div class="row"><div class="key">03</div><div><strong>Complete</strong><span class="who">Student</span><p>Tick the required items while the round is open.</p></div></div>
+      <div class="row"><div class="key">04</div><div><strong>Decide</strong><span class="who">DeadlineDesk</span><p>Ready shows only when every required item is complete.</p></div></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="slip checkcard">
+        <header>2 of 3 required<div class="pips"><i class="on"></i><i class="on"></i><i></i></div></header>
+        <ul><li><i class="tick"></i>Updated resume</li><li><i class="tick"></i>Government photo ID</li><li class="todo"><i class="tick off"></i>Latest grade transcript</li></ul>
+        <div class="verdict">One required item is missing<span class="stamp">Not ready</span></div>
+      </div>
+      <div class="slip checkcard">
+        <header>3 of 3 required<div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></div></header>
+        <ul><li><i class="tick"></i>Latest grade transcript</li></ul>
+        <div class="verdict">The last tick changes the decision<span class="stamp-lg ok" style="font-size:15px;padding:8px 13px">Ready to apply</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-s="4" data-title="Academic submission and grading" data-notes="Sources: code/core/views.py assignment_submit, submission_review, submission_grade; forms.py. Allowed extensions are pdf, txt, md, docx, zip, py, java, cpp and js, with a 5 MiB ceiling. Rejected uploads create no Submission row; accepted files receive an explicit late status and a similarity stub score.">
+  <h1>Academic submission and grading</h1>
+  <p class="lede">The server decides whether a file is accepted. A refused upload leaves no record behind.</p>
+  <div class="body sidecar">
+    <div class="slip rows" style="--k:46px;--h:98px">
+      <div class="row"><div class="key">01</div><div><strong>Publish</strong><span class="who">TA / Faculty</span><p>Set the due time and one late policy: reject, penalty or grace.</p></div></div>
+      <div class="row"><div class="key">02</div><div><strong>Submit</strong><span class="who">Student</span><p>Upload one file. Four checks run before it is stored.</p></div></div>
+      <div class="row"><div class="key">03</div><div><strong>Review</strong><span class="who">Assignment owner</span><p>Open the accepted submission and record feedback.</p></div></div>
+      <div class="row"><div class="key">04</div><div><strong>Grade</strong><span class="who">Assignment owner</span><p>Score out of the maximum. The late penalty is stored separately.</p></div></div>
+    </div>
+    <div class="slip checkcard" style="display:flex;flex-direction:column;padding:20px 22px">
+      <header style="font-size:17px">Checked before a file is stored</header>
+      <ul>
+        <li><i class="tick"></i>Not already submitted</li>
+        <li><i class="tick"></i>Late policy, on server time</li>
+        <li><i class="tick"></i><span>File type allowed<br><span class="mono" style="font-size:12.5px;color:var(--ink-soft)">pdf txt md docx zip py java cpp js</span></span></li>
+        <li><i class="tick"></i>No larger than 5 MiB</li>
+      </ul>
+      <p class="note" style="margin-top:14px;font-size:14.5px">An accepted file gets a late status and a token-overlap score. The score is a teaching stub, not a plagiarism verdict.</p>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:16px;border-top:1px solid var(--rule)">
+        <span class="stamp ind">Received</span><span class="stamp ok">On time</span>
+        <span class="mono" style="margin-left:auto;font-size:27px;letter-spacing:-.02em">92 / 100</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-s="4" data-title="Sign-in and student dashboard" data-notes="Sources: docs/ui/sign-in.png and docs/ui/student-dashboard.png, captured on 30 November 2026 from the running application with synthetic data. code/static/js/stamp.js draws the stamp with WebGL from a lathe mesh and a small shader, with no 3D library. The countdown applies the server time carried by the page to the device clock. No model, URL, permission or form field changed in the interface update.">
+  <h1>Sign-in and student dashboard</h1>
+  <p class="lede">Redesigned on 30 November. No model, URL, permission or form field changed.</p>
+  <div class="body shots" style="margin-top:24px">
+    <figure class="shot"><img src="../../docs/ui/sign-in.png" alt="Sign-in page with a three-dimensional date stamp over the DeadlineDesk wordmark">
+      <figcaption><strong>Sign-in</strong><p>A date stamp drawn live in the browser with WebGL: a lathe mesh and one small shader, no 3D library.</p></figcaption></figure>
+    <figure class="shot"><img src="../../docs/ui/student-dashboard.png" alt="Student dashboard with a split-flap countdown and one list ordered by deadline">
+      <figcaption><strong>Dashboard</strong><p>A countdown to the next cutoff on the server clock, and one list ordered by deadline.</p></figcaption></figure>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-s="4" data-title="Statuses stamped on the page" data-notes="Sources: docs/ui/round-ready.png and docs/ui/submission-received.png, captured on 30 November 2026 with synthetic data. The stamp animation plays once, when a status has just become true; on a later visit the status is simply shown. Pages work without JavaScript, without WebGL and with reduced motion.">
+  <h1>Statuses stamped on the page</h1>
+  <p class="lede">Pressed once, when a status has just become true. Pages work without JavaScript or WebGL.</p>
+  <div class="body shots" style="margin-top:24px">
+    <figure class="shot"><img src="../../docs/ui/round-ready.png" alt="Placement round where every required item is complete and Ready to apply is stamped">
+      <figcaption><strong>Readiness</strong><p>Stamped when the last required item is ticked.</p></figcaption></figure>
+    <figure class="shot"><img src="../../docs/ui/submission-received.png" alt="Submission record with Received and On time stamped after an upload">
+      <figcaption><strong>Submission</strong><p>Received time and the late decision, stamped after the upload.</p></figcaption></figure>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-s="4" data-title="Late-policy decisions" data-notes="Source: code/core/services.py evaluate_lateness; code/core/tests/test_late_policy.py. Exact due time is accepted (submitted_at <= due_at). The grace boundary is inclusive and carries no penalty. Unknown late policy raises ValueError for a late timestamp.">
+  <h1>Late-policy decisions</h1>
+  <p class="lede">One function, <span class="mono" style="font-size:18px">evaluate_lateness</span>, compares server time with the due time. The policy decides the rest.</p>
+  <div class="body slip tl" style="margin-top:24px">
+    <div class="tl-head"><span class="cap">Policy</span><div class="tl-track"><span class="cap" style="align-self:center">Earlier</span><i class="flag" style="left:42%;font-style:normal">Due time</i><i class="flag soft" style="left:66%;font-style:normal">Grace ends</i><span class="cap" style="align-self:center;margin-left:auto">Later</span></div></div>
+    <div class="lane"><div class="lane-name"><b>Reject</b><span>late_policy = reject</span></div><div class="tl-track"><div class="seg ok" style="width:42%">Accepted, on time</div><div class="seg late" style="width:58%">Refused. No submission is stored.</div></div></div>
+    <div class="lane"><div class="lane-name"><b>Penalty</b><span>late_policy = penalty</span></div><div class="tl-track"><div class="seg ok" style="width:42%">Accepted, on time</div><div class="seg soon" style="width:58%">Accepted late. The set penalty percent is stored with it.</div></div></div>
+    <div class="lane"><div class="lane-name"><b>Grace</b><span>late_policy = grace</span></div><div class="tl-track"><div class="seg ok" style="width:42%">Accepted, on time</div><div class="seg soon" style="width:24%">Accepted, no penalty</div><div class="seg late" style="width:34%">Refused</div></div></div>
+    <i class="due-line"></i><i class="grace-line"></i>
+  </div>
+  <div class="pair">
+    <p class="note"><b>Both boundaries are inclusive.</b> A file sent exactly at the due time is on time. A file sent exactly when grace ends is accepted.</p>
+    <p class="note"><b>No guessing.</b> An unknown policy raises an error for a late file. Boundary cases are in <span class="mono" style="font-size:14px">test_late_policy.py</span>.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-s="4" data-title="Data relationships and state" data-notes="Sources: code/core/models.py and docs/uml/05-state-machine/diagram.drawio. Unique constraints: one ChecklistCompletion per item and student, one Submission per assignment and student. Grade is one-to-one with Submission. A graded record remains graded when start-review is pressed again; the owner can revise a grade.">
+  <h1>Data relationships and state</h1>
+  <p class="lede">The database refuses duplicates, so the rules hold even if a view is wrong.</p>
+  <div class="body data" style="margin-top:24px">
+    <div class="slip model">
+      <span class="cap">Placement</span>
+      <div class="chain"><span class="ent">Company</span><i class="rel" data-l="1 : N"></i><span class="ent">PlacementRound</span><i class="rel" data-l="1 : N"></i><span class="ent">ChecklistItem</span><i class="rel" data-l="1 : N"></i><span class="ent">ChecklistCompletion</span></div>
+      <p>One completion per student and item. Each round also keeps its <span class="mono" style="font-size:14px">ReminderLog</span> rows.</p>
+      <hr>
+      <span class="cap" style="display:block;margin-top:26px">Academic</span>
+      <div class="chain"><span class="ent">Assignment</span><i class="rel" data-l="1 : N"></i><span class="ent">Submission</span><i class="rel" data-l="1 : 1"></i><span class="ent">Grade</span><i style="flex:1.4"></i><span class="ent" style="border-style:dashed">AuditLog</span></div>
+      <p>One accepted submission per student and assignment, and at most one grade for it. <span class="mono" style="font-size:14px">AuditLog</span> records who did what.</p>
+    </div>
+    <div class="slip life">
+      <span class="cap">Submission lifecycle</span>
+      <ol>
+        <li><span class="stamp ind">Submitted</span></li>
+        <li><em>owner starts review</em><span class="stamp soon">Under review</span></li>
+        <li><em>owner saves a grade</em><span class="stamp ok">Graded</span></li>
+      </ol>
+      <svg viewBox="0 0 150 190" aria-hidden="true"><defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15161c"/></marker></defs><path d="M0 0H106Q136 0 136 30V160Q136 190 106 190H2" fill="none" stroke="#15161c" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b)"/></svg>
+      <p class="note" style="position:absolute;top:164px;right:8px;width:64px;font-size:14px;line-height:1.25;text-align:center;background:#fff;padding:5px 0">or grade directly</p>
+      <p class="note" style="margin-top:30px;font-size:17px">Graded stays graded. The owner can revise the grade.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-s="4" data-title="Eight UML views" data-notes="Source: docs/uml/README.md. Eight distinct UML types appear in separate docs folders, each with its editable draw.io source. DFDs, ER diagrams and the Gantt chart are supporting material outside this count.">
+  <h1>Eight UML views</h1>
+  <p class="lede">Eight distinct diagram types, each in its own folder with the editable draw.io source.</p>
+  <div class="body uml" style="margin-top:22px">
+    <figure class="slip"><img src="../../docs/uml/01-use-case/diagram.png" alt="Use case diagram"><figcaption><strong>Use case</strong><span>Actors and goals</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/02-class/diagram.png" alt="Class diagram"><figcaption><strong>Class</strong><span>Models and relationships</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/03-sequence/diagram.png" alt="Sequence diagram"><figcaption><strong>Sequence</strong><span>Request and call order</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/04-activity/diagram.png" alt="Activity diagram"><figcaption><strong>Activity</strong><span>Workflow decisions</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/05-state-machine/diagram.png" alt="State machine diagram"><figcaption><strong>State machine</strong><span>Submission lifecycle</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/06-component/diagram.png" alt="Component diagram"><figcaption><strong>Component</strong><span>Runtime responsibilities</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/07-deployment/diagram.png" alt="Deployment diagram"><figcaption><strong>Deployment</strong><span>Host and artifact topology</span></figcaption></figure>
+    <figure class="slip"><img src="../../docs/uml/08-package/diagram.png" alt="Package diagram"><figcaption><strong>Package</strong><span>Source dependencies</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-s="4" data-title="Demonstration deployment" data-notes="Source: docs/uml/07-deployment/diagram.drawio, redrawn here in the deck's style with the same five nodes and four connectors; scripts/run_demo.py; Dockerfile. Since 30 November the repository Dockerfile runs as a container on Railway with a persistent /data volume for SQLite and uploads. Until then a temporary HTTPS tunnel reached a local Gunicorn process; its address did not survive the host sleeping, and local Gunicorn remains the fallback. GitHub Pages serves documentation separately.">
+  <h1>Demonstration deployment</h1>
+  <p class="lede">The application and its documentation are hosted separately. Demo data is synthetic.</p>
+  <div class="body diagram" style="height:404px">
+    <div style="position:absolute;left:286px;top:0;width:850px;height:196px;border:1.5px dashed var(--rule-strong);border-radius:16px"></div>
+    <span class="cap" style="position:absolute;left:306px;top:12px">Railway, since 30 November 2026</span>
+    <svg viewBox="0 0 1136 404" aria-hidden="true">
+      <g stroke="#15161c" stroke-width="1.5" fill="none" marker-end="url(#a)"><path d="M222 108H304"/><path d="M528 108H586"/><path d="M852 108H910"/><path d="M111 164V246"/></g>
+      <text x="262" y="98" text-anchor="middle">HTTPS</text>
+      <text x="556" y="98" text-anchor="middle">HTTP</text>
+      <text x="880" y="98" text-anchor="middle">mount</text>
+      <text x="124" y="210">HTTPS, docs</text>
+    </svg>
+    <div class="node" style="left:0;top:52px;width:222px;height:112px"><strong>Evaluator browser</strong><span>Any device</span></div>
+    <div class="node" style="left:306px;top:52px;width:222px;height:112px"><strong>HTTPS edge</strong><span>Public demo URL</span></div>
+    <div class="node hub" style="left:588px;top:44px;width:264px;height:128px"><strong>Docker container</strong><span>Python 3.12 and Gunicorn<br>Django and WhiteNoise</span></div>
+    <div class="node" style="left:912px;top:52px;width:204px;height:112px"><strong>/data volume</strong><span>SQLite database<br>Private uploads</span></div>
+    <div class="node" style="left:0;top:248px;width:222px;height:112px"><strong>GitHub Pages</strong><span>MkDocs documentation</span></div>
+    <div class="slip" style="position:absolute;left:306px;top:232px;width:830px;height:144px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px;align-content:center;padding:0 28px">
+      <p class="note"><b>Built from the repository.</b> Railway builds the Dockerfile on the master branch. The secret key comes from the environment.</p>
+      <p class="note"><b>Fallback.</b> The same code runs under Gunicorn on the presenting laptop with a local database.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-s="4" data-title="Project schedule" data-notes="Source: docs/gantt-chart/gantt-chart.drawio, redrawn here in the deck's style with the same six dated milestones. The original W3-4 proposal phase is reconstructed. W4-7 journals and dated October and November revisions supply the evidence. December 1 is the scheduled evaluation milestone.">
+  <h1>Project schedule</h1>
+  <p class="lede">Six dated milestones from the proposal to today's evaluation.</p>
+  <div class="body slip gantt" style="margin-top:24px">
+    <div class="g-row head"><span class="cap">Milestone</span><div class="g-lane"><b style="left:0">Aug</b><b style="left:24%">Sep</b><b style="left:47.3%">Oct</b><b style="left:71.3%">Nov</b><b style="left:94.6%">Dec</b></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">18 Aug</span>Proposal document</div><div class="g-lane"><i style="left:13.2%"></i></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">25 Aug</span>Week 7 prototype report</div><div class="g-lane"><i style="left:18.6%"></i></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">01 Sep</span>Documented browser QA</div><div class="g-lane"><i style="left:24%"></i></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">13 Oct</span>Detailed diagram revision</div><div class="g-lane"><i style="left:56.6%"></i></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">25 Nov</span>Final package and QA</div><div class="g-lane"><i style="left:89.9%"></i></div></div>
+    <div class="g-row"><div class="g-name"><span class="mono">01 Dec</span>Scheduled evaluation</div><div class="g-lane"><i class="open" style="left:94.6%"></i></div></div>
+    <div class="g-grid"><u style="left:0"></u><u style="left:24%"></u><u style="left:47.3%"></u><u style="left:71.3%"></u><u style="left:94.6%"></u></div>
+  </div>
+  <p class="note" style="margin-top:16px"><b>Filled markers</b> are dated documents or repository evidence. <b>The open marker</b> is scheduled. Markers show dates, not task durations; weeks 3 and 4 were reconstructed and are given no calendar span.</p>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-s="5" data-title="36 automated cases pass" data-notes="Sources: docs/test-cases/results.json, code/core/tests/test_late_policy.py, code/core/tests/test_workflows.py, docs/final-verification.md. The suite passed locally and in GitHub Actions on each merged commit. It includes repeatable demo seeding without duplicate reminders. Passing cases verify the stated assertions. They do not establish complete security, load or concurrency coverage.">
+  <h1>36 automated cases pass</h1>
+  <p class="lede">Run with pytest, locally and in GitHub Actions on each merged commit.</p>
+  <div class="body result" style="margin-top:30px">
+    <div>
+      <div class="flaps"><div class="flap">3</div><div class="flap">6</div><span class="stamp-lg ok">Passed<small>36 of 36, pytest</small></span></div>
+      <p class="cap" style="margin-top:62px;font-size:13px">Automated cases, all passing</p>
+    </div>
+    <div>
+      <div class="slip rows" style="--k:22px;--h:74px">
+        <div class="row" style="grid-template-columns:22px 1fr auto"><i class="tick"></i><strong style="font-size:19.5px">Late-policy boundary decisions</strong><span class="tag">test_late_policy.py</span></div>
+        <div class="row" style="grid-template-columns:22px 1fr auto"><i class="tick"></i><strong style="font-size:19.5px">Placement publication and readiness</strong><span class="tag">test_workflows.py</span></div>
+        <div class="row" style="grid-template-columns:22px 1fr auto"><i class="tick"></i><strong style="font-size:19.5px">Private submission access and TA ownership</strong><span class="tag">test_workflows.py</span></div>
+        <div class="row" style="grid-template-columns:22px 1fr auto"><i class="tick"></i><strong style="font-size:19.5px">Login, logout and CSRF checks</strong><span class="tag">test_workflows.py</span></div>
+        <div class="row" style="grid-template-columns:22px 1fr auto"><i class="tick"></i><strong style="font-size:19.5px">Invalid files, duplicate uploads, grade validation</strong><span class="tag">test_workflows.py</span></div>
+      </div>
+      <p class="note callout-draft"><b>Not covered:</b> reminder delivery, malware scanning, production concurrency and institutional sign-on.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-s="5" data-title="Live workflows verified" data-notes="Sources: docs/final-verification.md, scripts/run_demo.py, seed_demo.py and docs/live-demo.md. Public HTTPS browser checks on 25 November verified invalid-login feedback; Student checklist readiness and a real .py file upload; owner TA review, invalid 101/100 grade rejection and published 92/100 plus feedback; the Student sees the persisted grade after signing in again. Placement Admin created a company and draft round, saw required-item publication rejection, then published after adding the item and saw Open plus the T-24h reminder. Placement Admin submission access returned 403. On 30 November a scripted walkthrough of all three roles passed 56 checks on a local server after the interface update; the hosted address was exercised by hand. Accounts are synthetic fixtures.">
+  <h1>Live workflows verified</h1>
+  <p class="lede">Checked in a real browser, signed in as each role, with synthetic accounts.</p>
+  <div class="body demo" style="margin-top:24px">
+    <div class="slip rows" style="--k:74px;--h:92px">
+      <div class="row"><div class="key">25 Nov</div><strong style="font-size:20px">A round is published and the student reaches Ready to apply</strong><span class="stamp ok">Verified</span></div>
+      <div class="row"><div class="key">25 Nov</div><strong style="font-size:20px">File upload, TA review, and the grade the student sees</strong><span class="stamp ok">Verified</span></div>
+      <div class="row"><div class="key">25 Nov</div><strong style="font-size:20px">A grade of 101 out of 100 is refused; 92 out of 100 is saved</strong><span class="stamp ok">Verified</span></div>
+      <div class="row"><div class="key">25 Nov</div><strong style="font-size:20px">Placement Admin is refused a submission with 403</strong><span class="stamp ok">Verified</span></div>
+      <div class="row"><div class="key">30 Nov</div><strong style="font-size:20px">All three roles after the redesign: 56 scripted browser checks</strong><span class="stamp ok">Verified</span></div>
+    </div>
+    <div class="try">
+      <h2>Try it</h2>
+      <div class="qr"><img src="qr.svg" alt="QR code for the live demo page"><p>The live demo page has the current address.<b>aryanorastar.github.io/ ucs503p-202627-deadlinedesk/ live-demo</b></p></div>
+      <table><caption>Synthetic demo accounts</caption>
+        <tr><td>student</td><td>Student@W7</td></tr>
+        <tr><td>ta</td><td>Faculty@W7</td></tr>
+        <tr><td>placement</td><td>Placement@W7</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+// Footer rail on every slide after the cover: the five required sections and the page number.
+const NAMES = ["Introduction", "Background", "Problem Statement", "Your Solution", "Results"];
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((slide, index) => {
+  if (slide.classList.contains("cover")) return;
+  const at = Number(slide.dataset.s);
+  const rail = document.createElement("footer");
+  rail.className = "rail";
+  rail.innerHTML = `<span class="brand"><img src="../../code/static/favicon.svg" alt="">DeadlineDesk</span><ol class="steps">${NAMES.map((name, i) => `<li class="${i < at ? "is-done" : ""}"${i === at - 1 ? ' aria-current="step"' : ""}>${name}</li>`).join("")}</ol><span class="page">${String(index + 1).padStart(2, "0")} / ${slides.length}</span>`;
+  slide.append(rail);
+});
+</script>
+</body>
+</html>
